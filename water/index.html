@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물 마시기</title>
+<style>
+:root{--bg:#0e0f1c;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--up:#ff4d5e;--down:#4d8cff;--acc:#ffb21e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,var(--glow,#3a1d2e) 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:var(--blob,#ff4d5e);filter:blur(140px);opacity:.16;top:-220px;right:-160px;z-index:-1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+h1 span{background:linear-gradient(90deg,var(--g1,#ff7a8a),var(--g2,#ffcf5a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 small{font-size:12px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr 1fr}}
+.grid>*,.grid3>*,label{min-width:0}
+.inp{min-width:0}
+label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:17px;font-weight:700;padding:10px 0}
+.inp select option{color:#000}
+.inp span{color:var(--muted);font-size:13px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text],input[type=date],textarea,select.box{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none;color-scheme:dark}
+select.box option{color:#000}
+.hint{font-size:11px;color:var(--muted)}
+.hero{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,var(--c1,#c43a4a),var(--c2,#ff7a45));box-shadow:0 24px 50px -18px var(--c1,#c43a4a);position:relative;overflow:hidden}
+.hero .t{font-size:14px;opacity:.92}
+.hero .v{font-size:clamp(32px,9vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.hero .s{font-size:14px;margin-top:6px;opacity:.95}
+.rows>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.rows>div:first-child{border-top:none}
+.rows b{font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:76px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:13px}
+.seg button.on{background:#fff;color:#1e1a2e;border-color:#fff}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.primary{background:linear-gradient(135deg,var(--b1,#ff4d5e),var(--b2,#ff9f1c));border:none;font-weight:800}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.up{color:var(--up)}.down{color:var(--down)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+th{color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+canvas{width:100%;display:block}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.row-in{display:grid;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row-in:first-child{border-top:none}
+.row-in input,.row-in select{width:100%;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px;color:#fff;font-size:14px;font-weight:700;outline:none}
+.row-in select option{color:#000}
+.x{background:none;border:none;color:var(--muted);font-size:18px;padding:0 4px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+body{--glow:#123a5e;--blob:#6fd0ff;--g1:#8ae0ff;--g2:#5fe38a;--b1:#2f8be0;--b2:#4dd0ff;--acc:#6fd0ff}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💧 물 <span>마시기</span></h1>
+  <p class="sub">한 잔 마실 때마다 콕!</p>
+<a href="../" style="display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none">← 🍯 모두의 꿀단지</a>
+  <div class="panel" style="text-align:center">
+    <div style="position:relative;width:170px;height:230px;margin:0 auto;border:6px solid #8ad8ff;border-top:none;border-radius:0 0 40px 40px;overflow:hidden;background:rgba(255,255,255,.04)">
+      <div id="fill" style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#6fd0ff,#2f8be0);transition:height .6s"></div>
+      <div id="cnt" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:900"></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="plus" style="font-size:20px;padding:16px 30px">💧 한 잔 마셨어요</button><button class="btn" id="minus">↩️</button></div>
+  </div>
+  <div class="hero" id="hero" style="--c1:#2f8be0;--c2:#5fe38a"></div>
+  <div class="panel grid">
+    <label>목표 (잔)<div class="inp"><input type="number" id="goal"><span>잔</span></div></label>
+    <label>한 잔 크기<div class="inp"><input type="number" id="ml"><span>ml</span></div></label>
+    <label style="grid-column:1/-1">알림 간격 (이 화면을 켜둘 때)<div class="seg" id="every"><button data-v="0">끄기</button><button data-v="30">30분</button><button data-v="60">1시간</button><button data-v="90">1시간 반</button></div></label>
+  </div>
+  <div class="panel"><h3>🗓️ 최근 7일</h3><div id="week" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:120px"></div><div id="wlab" style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center" class="hint"></div></div>
+  <p class="note">필요한 물 양은 몸무게·활동량·날씨에 따라 달라요. 콩팥·심장 질환이 있다면 의사와 상의해 목표를 정하세요.</p>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const won=x=>(x<0?"-":"")+Math.round(Math.abs(x)).toLocaleString()+"원";
+function big(x){ const a=Math.abs(x), s=x<0?"-":""; if(a>=1e8){ const e=Math.floor(a/1e8), r=Math.round((a%1e8)/1e4); return s+e+"억"+(r?" "+r.toLocaleString()+"만":"")+"원"; } if(a>=1e4) return s+Math.round(a/1e4).toLocaleString()+"만원"; return s+Math.round(a).toLocaleString()+"원"; }
+const pct=(x,d=2)=>(x>0?"+":"")+(isFinite(x)?x.toFixed(d):"0")+"%";
+const cls=x=>x>0?"up":x<0?"down":"";
+const num=(x,d=0)=>isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):"-";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(key,def){ try{ return Object.assign(def,JSON.parse(localStorage.getItem(key)||"{}")); }catch(e){ return def; } }
+function store(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); }catch(e){} }
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+async function copyText(t,msg){ try{ await navigator.clipboard.writeText(t); }catch(e){ const x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); } toast(msg||"복사했어요"); }
+function bindInputs(ids,st,cb){ ids.forEach(k=>{ const el=$(k); if(!el) return; el.value=st[k]; el.addEventListener("input",()=>{ st[k]= el.type==="number"||el.type==="range" ? (el.value===""?0:+el.value) : el.value; cb(); }); }); }
+function bindSeg(id,st,key,cb){ const seg=$(id); [...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===String(st[key]))); seg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st[key]=b.dataset.v; [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); cb(); }; }
+function confetti(n=70){ const cs=["#ff4d5e","#ffcf5a","#19e3b1","#4d8cff","#b49bff","#fff"]; for(let i=0;i<n;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length]; p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px"; document.body.appendChild(p); setTimeout(()=>p.remove(),3800); } }
+/* 선 그래프: series=[{pts:[[x,y],...],color,fill?,width?}], xFmt(x), yFmt(y) */
+function lineChart(cv,series,o={}){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight||240; cv.width=W*dpr; cv.height=H*dpr;
+  const x=cv.getContext("2d"); x.scale(dpr,dpr); x.clearRect(0,0,W,H);
+  const all=series.flatMap(s=>s.pts); if(!all.length) return;
+  const minX=Math.min(...all.map(p=>p[0])), maxX=Math.max(...all.map(p=>p[0]))||1;
+  const lo=Math.min(...all.map(p=>p[1])), hi=Math.max(...all.map(p=>p[1])), pad=(hi-lo)*.15||Math.abs(hi)*.05||1;
+  const minY=o.zero===false?lo-pad:Math.min(0,lo), maxY=o.zero===false?hi+pad:(hi*1.08||1);
+  const L=52,R=12,T=12,B=24, X=v=>L+(W-L-R)*(v-minX)/((maxX-minX)||1), Y=v=>T+(H-T-B)*(1-(v-minY)/((maxY-minY)||1));
+  x.font="11px sans-serif"; x.strokeStyle=o.grid||"rgba(255,255,255,.08)"; x.fillStyle=o.ink||"rgba(255,255,255,.5)";
+  for(let i=0;i<=4;i++){ const v=minY+(maxY-minY)*i/4, y=Y(v); x.beginPath(); x.moveTo(L,y); x.lineTo(W-R,y); x.stroke(); x.textAlign="right"; x.fillText((o.yFmt||(v=>Math.round(v)))(v),L-6,y+4); }
+  const ticks=o.xTicks||6; x.textAlign="center";
+  for(let i=0;i<=ticks;i++){ const v=minX+(maxX-minX)*i/ticks; x.fillText((o.xFmt||(v=>Math.round(v)))(v),X(v),H-6); }
+  series.forEach(s=>{ if(!s.pts.length) return;
+    if(s.fill){ x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.lineTo(X(s.pts[s.pts.length-1][0]),Y(minY)); x.lineTo(X(s.pts[0][0]),Y(minY)); x.closePath(); x.fillStyle=s.fill; x.fill(); }
+    x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.strokeStyle=s.color; x.lineWidth=s.width||3; x.lineJoin="round"; if(s.dash) x.setLineDash(s.dash); x.stroke(); x.setLineDash([]); });
+  if(o.mark){ const [mx,my,label]=o.mark, px=X(mx), py=Y(my); x.beginPath(); x.arc(px,py,7,0,Math.PI*2); x.fillStyle="#fff"; x.fill(); x.font="bold 13px sans-serif"; x.fillStyle=o.ink||"#fff"; x.textAlign=px>W-80?"right":px<80?"left":"center"; x.fillText(label,px,py-14); }
+}
+
+const dkey=(d=new Date())=>{ const x=new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; };
+const st=load("water-v1",{goal:8,ml:250,every:"60",log:{},last:0});
+bindInputs(["goal","ml"],st,render); bindSeg("every",st,"every",render);
+$("plus").onclick=()=>{ const k=dkey(); st.log[k]=(st.log[k]||0)+1; st.last=Date.now(); if(st.log[k]===+st.goal) confetti(80); if(navigator.vibrate) navigator.vibrate(30); render(); };
+$("minus").onclick=()=>{ const k=dkey(); st.log[k]=Math.max(0,(st.log[k]||0)-1); render(); };
+function render(){ store("water-v1",st); const c=st.log[dkey()]||0, p=Math.min(100,c/st.goal*100);
+  $("fill").style.height=p+"%"; $("cnt").innerHTML=`${c}<span style="font-size:16px">/ ${st.goal}잔</span>`;
+  const mins=st.last?Math.round((Date.now()-st.last)/6e4):null;
+  $("hero").innerHTML=`<div class="t">오늘 마신 물</div><div class="v">${(c*st.ml/1000).toFixed(2)}L</div><div class="s">${c>=st.goal?"오늘 목표 달성! 💧🎉":`${st.goal-c}잔 남았어요`}${mins!==null&&mins<1440?` · 마지막 한 잔 ${mins}분 전`:""}</div>`;
+  const days=[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); return d; });
+  $("week").innerHTML=days.map(d=>{ const v=st.log[dkey(d)]||0; return `<div style="height:${Math.max(4,v/Math.max(st.goal,1)*100)}%;max-height:100%;border-radius:8px 8px 3px 3px;background:${v>=st.goal?"#5fe38a":"#6fd0ff"}"></div>`; }).join("");
+  $("wlab").innerHTML=days.map(d=>`<span>${"일월화수목금토"[d.getDay()]}<br>${st.log[dkey(d)]||0}</span>`).join(""); }
+setInterval(()=>{ if(+st.every && st.last && Date.now()-st.last>st.every*6e4 && !render.nag){ render.nag=true; toast("💧 물 마실 시간이에요!"); if(navigator.vibrate) navigator.vibrate([150,80,150]); setTimeout(()=>render.nag=false,st.every*6e4); } render(); },30000);
+render();
+
+</script>
+</body>
+</html>
