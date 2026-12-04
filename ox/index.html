@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상식 OX 퀴즈</title>
+<style>
+:root{--bg:#0e0f1c;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--up:#ff4d5e;--down:#4d8cff;--acc:#ffb21e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,var(--glow,#3a1d2e) 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:var(--blob,#ff4d5e);filter:blur(140px);opacity:.16;top:-220px;right:-160px;z-index:-1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+h1 span{background:linear-gradient(90deg,var(--g1,#ff7a8a),var(--g2,#ffcf5a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 small{font-size:12px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr 1fr}}
+.grid>*,.grid3>*,label{min-width:0}
+.inp{min-width:0}
+label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:17px;font-weight:700;padding:10px 0}
+.inp select option{color:#000}
+.inp span{color:var(--muted);font-size:13px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text],input[type=date],input[type=time],input[type=number]:not(.inp>input),textarea,select.box{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none;color-scheme:dark}
+select.box option{color:#000}
+.hint{font-size:11px;color:var(--muted)}
+.hero:empty{display:none}
+.hero{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,var(--c1,#c43a4a),var(--c2,#ff7a45));box-shadow:0 24px 50px -18px var(--c1,#c43a4a);position:relative;overflow:hidden}
+.hero .t{font-size:14px;opacity:.92}
+.hero .v{font-size:clamp(32px,9vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.hero .s{font-size:14px;margin-top:6px;opacity:.95}
+.rows>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.rows>div:first-child{border-top:none}
+.rows b{font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:76px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:13px}
+.seg button.on{background:#fff;color:#1e1a2e;border-color:#fff}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.primary{background:linear-gradient(135deg,var(--b1,#ff4d5e),var(--b2,#ff9f1c));border:none;font-weight:800}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.up{color:var(--up)}.down{color:var(--down)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+th{color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+canvas{width:100%;display:block}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.row-in{display:grid;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row-in:first-child{border-top:none}
+.row-in input,.row-in select{width:100%;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px;color:#fff;font-size:14px;font-weight:700;outline:none}
+.row-in select option{color:#000}
+.x{background:none;border:none;color:var(--muted);font-size:18px;padding:0 4px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+body{--glow:#2a124e;--blob:#b08cff;--g1:#d0b8ff;--g2:#ffe08a;--b1:#6a3ad9;--b2:#b08cff;--acc:#b08cff}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⭕ 상식 <span>OX 퀴즈</span></h1>
+  <p class="sub">맞으면 O, 틀리면 X! 10문제 도전</p>
+<a href="../" style="display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none">← 🍯 모두의 꿀단지</a>
+  <div class="hero" id="hero" style="--c1:#6a3ad9;--c2:#ff7a45;min-height:200px;display:flex;flex-direction:column;justify-content:center"></div>
+  <div id="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px"><button class="btn" data-a="1" style="padding:26px 0;font-size:44px;background:#19a3c4">⭕</button><button class="btn" data-a="0" style="padding:26px 0;font-size:44px;background:#e0475b">❌</button></div>
+  <div class="panel" id="exp"></div>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const won=x=>(x<0?"-":"")+Math.round(Math.abs(x)).toLocaleString()+"원";
+function big(x){ const a=Math.abs(x), s=x<0?"-":""; if(a>=1e8){ const e=Math.floor(a/1e8), r=Math.round((a%1e8)/1e4); return s+e+"억"+(r?" "+r.toLocaleString()+"만":"")+"원"; } if(a>=1e4) return s+Math.round(a/1e4).toLocaleString()+"만원"; return s+Math.round(a).toLocaleString()+"원"; }
+const pct=(x,d=2)=>(x>0?"+":"")+(isFinite(x)?x.toFixed(d):"0")+"%";
+const cls=x=>x>0?"up":x<0?"down":"";
+const num=(x,d=0)=>isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):"-";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(key,def){ try{ return Object.assign(def,JSON.parse(localStorage.getItem(key)||"{}")); }catch(e){ return def; } }
+function store(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); }catch(e){} }
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+async function copyText(t,msg){ try{ await navigator.clipboard.writeText(t); }catch(e){ const x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); } toast(msg||"복사했어요"); }
+function bindInputs(ids,st,cb){ ids.forEach(k=>{ const el=$(k); if(!el) return; el.value=st[k]; el.addEventListener("input",()=>{ st[k]= el.type==="number"||el.type==="range" ? (el.value===""?0:+el.value) : el.value; cb(); }); }); }
+function bindSeg(id,st,key,cb){ const seg=$(id); [...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===String(st[key]))); seg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st[key]=b.dataset.v; [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); cb(); }; }
+function confetti(n=70){ const cs=["#ff4d5e","#ffcf5a","#19e3b1","#4d8cff","#b49bff","#fff"]; for(let i=0;i<n;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length]; p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px"; document.body.appendChild(p); setTimeout(()=>p.remove(),3800); } }
+/* 선 그래프: series=[{pts:[[x,y],...],color,fill?,width?}], xFmt(x), yFmt(y) */
+function lineChart(cv,series,o={}){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight||240; cv.width=W*dpr; cv.height=H*dpr;
+  const x=cv.getContext("2d"); x.scale(dpr,dpr); x.clearRect(0,0,W,H);
+  const all=series.flatMap(s=>s.pts); if(!all.length) return;
+  const minX=Math.min(...all.map(p=>p[0])), maxX=Math.max(...all.map(p=>p[0]))||1;
+  const lo=Math.min(...all.map(p=>p[1])), hi=Math.max(...all.map(p=>p[1])), pad=(hi-lo)*.15||Math.abs(hi)*.05||1;
+  const minY=o.zero===false?lo-pad:Math.min(0,lo), maxY=o.zero===false?hi+pad:(hi*1.08||1);
+  const L=52,R=12,T=12,B=24, X=v=>L+(W-L-R)*(v-minX)/((maxX-minX)||1), Y=v=>T+(H-T-B)*(1-(v-minY)/((maxY-minY)||1));
+  x.font="11px sans-serif"; x.strokeStyle=o.grid||"rgba(255,255,255,.08)"; x.fillStyle=o.ink||"rgba(255,255,255,.5)";
+  for(let i=0;i<=4;i++){ const v=minY+(maxY-minY)*i/4, y=Y(v); x.beginPath(); x.moveTo(L,y); x.lineTo(W-R,y); x.stroke(); x.textAlign="right"; x.fillText((o.yFmt||(v=>Math.round(v)))(v),L-6,y+4); }
+  const ticks=o.xTicks||6; x.textAlign="center";
+  for(let i=0;i<=ticks;i++){ const v=minX+(maxX-minX)*i/ticks; x.fillText((o.xFmt||(v=>Math.round(v)))(v),X(v),H-6); }
+  series.forEach(s=>{ if(!s.pts.length) return;
+    if(s.fill){ x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.lineTo(X(s.pts[s.pts.length-1][0]),Y(minY)); x.lineTo(X(s.pts[0][0]),Y(minY)); x.closePath(); x.fillStyle=s.fill; x.fill(); }
+    x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.strokeStyle=s.color; x.lineWidth=s.width||3; x.lineJoin="round"; if(s.dash) x.setLineDash(s.dash); x.stroke(); x.setLineDash([]); });
+  if(o.mark){ const [mx,my,label]=o.mark, px=X(mx), py=Y(my); x.beginPath(); x.arc(px,py,7,0,Math.PI*2); x.fillStyle="#fff"; x.fill(); x.font="bold 13px sans-serif"; x.fillStyle=o.ink||"#fff"; x.textAlign=px>W-80?"right":px<80?"left":"center"; x.fillText(label,px,py-14); }
+}
+
+
+const Q=[["물은 1기압에서 100℃에 끓는다",1,"표준 기압에서 물의 끓는점은 100℃예요."],["고래는 물고기(어류)다",0,"고래는 새끼를 낳고 젖을 먹이는 포유류예요."],["태양계에서 가장 큰 행성은 토성이다",0,"가장 큰 행성은 목성이에요."],["거미의 다리는 8개다",1,"거미는 곤충이 아니라 거미류라서 다리가 8개예요."],["한글(훈민정음)을 만든 왕은 세종대왕이다",1,"1443년 세종대왕이 만들고 1446년 반포했어요."],["펭귄은 주로 북극에 산다",0,"펭귄은 남극 등 남반구에 살아요. 북극엔 없어요."],["달은 스스로 빛을 낸다",0,"달은 햇빛을 반사해서 밝게 보여요."],["소리는 빛보다 빠르다",0,"빛이 훨씬 빨라서 번개가 먼저 보이고 천둥이 나중에 들려요."],["문어의 심장은 3개다",1,"문어는 심장이 3개, 피는 파란색이에요."],["세계에서 가장 높은 산은 에베레스트산이다",1,"해발 약 8,849m로 가장 높아요."],["낙타 혹에는 물이 가득 들어 있다",0,"혹에는 지방이 들어 있어요."],["올림픽 오륜기의 원은 5개다",1,"다섯 대륙을 상징하는 5개의 원이에요."],["삼각형 세 각의 합은 180도다",1,"평면 위 삼각형 내각의 합은 항상 180°예요."],["금붕어의 기억력은 3초밖에 안 된다",0,"실험에서 금붕어는 몇 달 동안 기억하기도 해요."],["토마토는 식물학적으로 열매(과일)다",1,"씨가 있는 열매라 식물학적으로는 과일이에요."],["남극은 대륙이고, 북극은 대부분 바다다",1,"북극은 바다 위에 얼음이 떠 있는 곳이에요."],["번개는 같은 곳에 두 번 떨어지지 않는다",0,"높은 건물엔 1년에 수십 번도 떨어져요."],["오징어 다리는 10개다",1,"다리 8개와 긴 촉완 2개, 모두 10개예요."],["박쥐는 새의 한 종류다",0,"박쥐는 날 수 있는 포유류예요."],["1kg 솜과 1kg 쇠는 무게가 같다",1,"둘 다 1kg! 부피만 달라요."],["지구는 태양 주위를 약 1년에 한 바퀴 돈다",1,"약 365.25일이 걸려서 4년마다 윤년이 있어요."],["사람의 피는 몸 밖에 나오기 전엔 파란색이다",0,"사람 피는 항상 빨간색이에요. 정맥이 파랗게 보이는 건 빛 때문이에요."],["개미는 자기 몸무게보다 훨씬 무거운 걸 들 수 있다",1,"몸무게의 수십 배를 드는 개미도 있어요."],["무지개는 해를 등지고 서야 보인다",1,"햇빛이 내 뒤에서 물방울에 비칠 때 앞쪽에 보여요."],["얼음은 물보다 무거워서 가라앉는다",0,"얼음은 물보다 가벼워서 물에 떠요."],["우리 몸에서 가장 큰 장기는 피부다",1,"피부는 무게와 면적 모두 가장 큰 장기예요."],["카멜레온은 기분에 따라 색이 변하기도 한다",1,"온도·기분·신호에 따라 색이 바뀌어요."],["바다에서 가장 큰 동물은 고래상어다",0,"가장 큰 동물은 흰수염고래(대왕고래)예요."],["태양은 동쪽에서 떠서 서쪽으로 진다",1,"지구가 서쪽에서 동쪽으로 자전하기 때문이에요."],["축구 경기는 한 팀에 11명이 뛴다",1,"골키퍼 포함 11명이에요."]];
+const st=load("ox-v1",{best:0}); let set=[], i=0, sc=0, lock=false;
+function start(){ set=Q.map((_,k)=>k).sort(()=>Math.random()-.5).slice(0,10); i=0; sc=0; show(); }
+function show(){ lock=false; $("btns").style.display="grid"; if(i>=10){ if(sc>st.best) st.best=sc; store("ox-v1",st); $("btns").style.display="none"; if(sc>=8) confetti(90);
+    $("hero").innerHTML=`<div class="t">결과</div><div class="v">${sc} / 10</div><div class="s">${sc===10?"상식 박사! 🧠":sc>=7?"대단해요 👏":sc>=4?"괜찮아요 🙂":"다시 도전! 💪"} · 최고 ${st.best}점</div>`; $("exp").innerHTML=`<button class="btn primary" id="again" style="width:100%;padding:14px">🔄 다시 하기</button>`; $("again").onclick=start; return; }
+  const q=Q[set[i]]; $("hero").innerHTML=`<div class="t">${i+1} / 10 · 점수 ${sc}</div><div class="v" style="font-size:24px;line-height:1.45">${q[0]}</div>`; $("exp").innerHTML=`<p class="hint">O일까 X일까?</p>`; }
+$("btns").onclick=e=>{ const b=e.target.closest("[data-a]"); if(!b||lock) return; lock=true; const q=Q[set[i]], ok=+b.dataset.a===q[1]; if(ok) sc++;
+  $("exp").innerHTML=`<div style="font-size:20px;font-weight:900;color:${ok?"#19e3b1":"#ff8a7a"}">${ok?"⭕ 정답!":"❌ 땡!"} 정답은 ${q[1]?"O":"X"}</div><p style="margin-top:6px">${q[2]}</p>`; if(navigator.vibrate&&!ok) navigator.vibrate(120);
+  setTimeout(()=>{ i++; show(); },1900); };
+start();
+
+</script>
+</body>
+</html>

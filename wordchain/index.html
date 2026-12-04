@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>끝말잇기</title>
+<style>
+:root{--bg:#0e0f1c;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--up:#ff4d5e;--down:#4d8cff;--acc:#ffb21e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,var(--glow,#3a1d2e) 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:var(--blob,#ff4d5e);filter:blur(140px);opacity:.16;top:-220px;right:-160px;z-index:-1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+h1 span{background:linear-gradient(90deg,var(--g1,#ff7a8a),var(--g2,#ffcf5a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 small{font-size:12px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr 1fr}}
+.grid>*,.grid3>*,label{min-width:0}
+.inp{min-width:0}
+label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:17px;font-weight:700;padding:10px 0}
+.inp select option{color:#000}
+.inp span{color:var(--muted);font-size:13px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text],input[type=date],input[type=time],input[type=number]:not(.inp>input),textarea,select.box{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none;color-scheme:dark}
+select.box option{color:#000}
+.hint{font-size:11px;color:var(--muted)}
+.hero:empty{display:none}
+.hero{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,var(--c1,#c43a4a),var(--c2,#ff7a45));box-shadow:0 24px 50px -18px var(--c1,#c43a4a);position:relative;overflow:hidden}
+.hero .t{font-size:14px;opacity:.92}
+.hero .v{font-size:clamp(32px,9vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.hero .s{font-size:14px;margin-top:6px;opacity:.95}
+.rows>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.rows>div:first-child{border-top:none}
+.rows b{font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:76px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:13px}
+.seg button.on{background:#fff;color:#1e1a2e;border-color:#fff}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.primary{background:linear-gradient(135deg,var(--b1,#ff4d5e),var(--b2,#ff9f1c));border:none;font-weight:800}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.up{color:var(--up)}.down{color:var(--down)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+th{color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+canvas{width:100%;display:block}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.row-in{display:grid;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row-in:first-child{border-top:none}
+.row-in input,.row-in select{width:100%;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px;color:#fff;font-size:14px;font-weight:700;outline:none}
+.row-in select option{color:#000}
+.x{background:none;border:none;color:var(--muted);font-size:18px;padding:0 4px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+body{--glow:#2a124e;--blob:#b08cff;--g1:#d0b8ff;--g2:#ffe08a;--b1:#6a3ad9;--b2:#b08cff;--acc:#b08cff}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔗 <span>끝말잇기</span></h1>
+  <p class="sub">컴퓨터랑 한 판! 두음법칙도 돼요 (리→이)</p>
+<a href="../" style="display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none">← 🍯 모두의 꿀단지</a>
+  <div class="hero" id="hero" style="--c1:#6a3ad9;--c2:#19a3c4"></div>
+  <div class="panel"><div style="display:flex;gap:8px"><input type="text" id="w" placeholder="단어 입력" style="font-size:18px"><button class="btn primary" id="go" style="padding:0 20px">입력</button></div>
+    <div style="height:8px;border-radius:999px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden"><i id="bar" style="display:block;height:100%;width:100%;background:#b08cff"></i></div>
+    <div class="actions"><button class="btn" id="giveup">🏳️ 졌어요</button><button class="btn" id="restart">🔄 새 게임</button></div></div>
+  <div class="panel"><h3>📜 지금까지 <small id="cnt"></small></h3><div id="chain" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+  <p class="note">두 글자 이상 한글 단어, 이미 나온 단어는 안 돼요. 한 번에 15초! 사전 검사는 안 하니 양심껏 😉</p>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const won=x=>(x<0?"-":"")+Math.round(Math.abs(x)).toLocaleString()+"원";
+function big(x){ const a=Math.abs(x), s=x<0?"-":""; if(a>=1e8){ const e=Math.floor(a/1e8), r=Math.round((a%1e8)/1e4); return s+e+"억"+(r?" "+r.toLocaleString()+"만":"")+"원"; } if(a>=1e4) return s+Math.round(a/1e4).toLocaleString()+"만원"; return s+Math.round(a).toLocaleString()+"원"; }
+const pct=(x,d=2)=>(x>0?"+":"")+(isFinite(x)?x.toFixed(d):"0")+"%";
+const cls=x=>x>0?"up":x<0?"down":"";
+const num=(x,d=0)=>isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):"-";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(key,def){ try{ return Object.assign(def,JSON.parse(localStorage.getItem(key)||"{}")); }catch(e){ return def; } }
+function store(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); }catch(e){} }
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+async function copyText(t,msg){ try{ await navigator.clipboard.writeText(t); }catch(e){ const x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); } toast(msg||"복사했어요"); }
+function bindInputs(ids,st,cb){ ids.forEach(k=>{ const el=$(k); if(!el) return; el.value=st[k]; el.addEventListener("input",()=>{ st[k]= el.type==="number"||el.type==="range" ? (el.value===""?0:+el.value) : el.value; cb(); }); }); }
+function bindSeg(id,st,key,cb){ const seg=$(id); [...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===String(st[key]))); seg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st[key]=b.dataset.v; [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); cb(); }; }
+function confetti(n=70){ const cs=["#ff4d5e","#ffcf5a","#19e3b1","#4d8cff","#b49bff","#fff"]; for(let i=0;i<n;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length]; p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px"; document.body.appendChild(p); setTimeout(()=>p.remove(),3800); } }
+/* 선 그래프: series=[{pts:[[x,y],...],color,fill?,width?}], xFmt(x), yFmt(y) */
+function lineChart(cv,series,o={}){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight||240; cv.width=W*dpr; cv.height=H*dpr;
+  const x=cv.getContext("2d"); x.scale(dpr,dpr); x.clearRect(0,0,W,H);
+  const all=series.flatMap(s=>s.pts); if(!all.length) return;
+  const minX=Math.min(...all.map(p=>p[0])), maxX=Math.max(...all.map(p=>p[0]))||1;
+  const lo=Math.min(...all.map(p=>p[1])), hi=Math.max(...all.map(p=>p[1])), pad=(hi-lo)*.15||Math.abs(hi)*.05||1;
+  const minY=o.zero===false?lo-pad:Math.min(0,lo), maxY=o.zero===false?hi+pad:(hi*1.08||1);
+  const L=52,R=12,T=12,B=24, X=v=>L+(W-L-R)*(v-minX)/((maxX-minX)||1), Y=v=>T+(H-T-B)*(1-(v-minY)/((maxY-minY)||1));
+  x.font="11px sans-serif"; x.strokeStyle=o.grid||"rgba(255,255,255,.08)"; x.fillStyle=o.ink||"rgba(255,255,255,.5)";
+  for(let i=0;i<=4;i++){ const v=minY+(maxY-minY)*i/4, y=Y(v); x.beginPath(); x.moveTo(L,y); x.lineTo(W-R,y); x.stroke(); x.textAlign="right"; x.fillText((o.yFmt||(v=>Math.round(v)))(v),L-6,y+4); }
+  const ticks=o.xTicks||6; x.textAlign="center";
+  for(let i=0;i<=ticks;i++){ const v=minX+(maxX-minX)*i/ticks; x.fillText((o.xFmt||(v=>Math.round(v)))(v),X(v),H-6); }
+  series.forEach(s=>{ if(!s.pts.length) return;
+    if(s.fill){ x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.lineTo(X(s.pts[s.pts.length-1][0]),Y(minY)); x.lineTo(X(s.pts[0][0]),Y(minY)); x.closePath(); x.fillStyle=s.fill; x.fill(); }
+    x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.strokeStyle=s.color; x.lineWidth=s.width||3; x.lineJoin="round"; if(s.dash) x.setLineDash(s.dash); x.stroke(); x.setLineDash([]); });
+  if(o.mark){ const [mx,my,label]=o.mark, px=X(mx), py=Y(my); x.beginPath(); x.arc(px,py,7,0,Math.PI*2); x.fillStyle="#fff"; x.fill(); x.font="bold 13px sans-serif"; x.fillStyle=o.ink||"#fff"; x.textAlign=px>W-80?"right":px<80?"left":"center"; x.fillText(label,px,py-14); }
+}
+
+
+const D="가방 방석 석류 유리 리본 본문 문어 어부 부자 자동차 차표 표지 지구 구름 름 기차 차례 예술 술래 래퍼 퍼즐 즐거움 사과 과자 자전거 거울 울타리 리모컨 컨테이너 너구리 이불 불꽃 꽃병 병아리 아이 이사 사자 자석 석탄 탄수화물 물감 감자 자두 두부 부채 채소 소나무 무지개 개구리 이마 마차 차고 고래 나무 무릎 연필 필통 통조림 임금 금붕어 어린이 이모 모자 자연 연못 못자리 리듬 기린 린스 스키 키위 위로 로봇 봇짐 짐수레 레몬 몬스터 터널 널빤지 지갑 갑옷 옷걸이 이름 수박 박수 수영 영어 어머니 니트 트럭 럭비 비누 누나 나비 비행기 기억 억새 새우 우유 유령 령 장미 미술 술잔 잔디 디저트 트로피 피아노 노래 안경 경찰 찰흙 흙탕물 물고기 기름 고구마 마늘 늘보 보물 물병 병원 원숭이 이빨 빨래 래 단추 추석 석양 양말 말벌 벌레 레고 고양이 이야기 기쁨 쿠키 키보드 드럼 럼 사슴 슴 호랑이 이웃 웃음 음악 악어 어깨 깨소금 금요일 일기 기타 타조 조개 개미 미소 소풍 풍선 선물 물개 개나리 리더 더위 위성 성탄절 절구 구두 두더지 지도 도마 마녀 녀 여우 우산 산책 책상 상어 어항 항구 구슬 슬픔 픔 바다 다리 리어카 카메라 라면 면도기 기적 적군 군인 인형 형광펜 펜싱 싱크대 대나무 무사 사랑 랑 낭만 만두 두꺼비 비밀 밀가루 루비 비타민 민들레 레인보우 우주 주사위 위치 치약 약속 속옷 옷장 장갑 갑자기 기와 와플 플루트 트리 리코더 더하기 기온 온도 도토리 리스 스웨터 터미널 널뛰기 기념일 일요일 일출 출구 구급차 차량 양파 파도 도시 시계 계단 단풍 풍차 차도 도서관 관광 광장 장난감 감기 기린 노을 을 요리 리터 터키 키 탁구 구멍 멍게 게임 임무 무기 기둥 둥지 지붕 붕대 대문 문제 제비 비빔밥 밥상 상추 추위 위험 험 효자 자랑 낙타 타자 자루 루돌프 프로 로마 마을 을지로 여름 름 오리 리듬 녹차 차표 수건 건물 물집 집게 게시판 판다 다람쥐 쥐포 포도 도로 로켓 켓 냄비 비옷 옷핀 핀셋 셋째 째깍 깍두기 기저귀 귀신 신발 발톱 톱니 니켈 켈 운동 동생 생일 일본 본드 드레스 스님 님 뉴스 스승 승리 리본 연기 기러기 기분 분수 수첩 첩 요정 정원 원피스 스파게티 티셔츠 츠 유치원 원두 두유 유자 자정 정글 글자 자물쇠 쇠고기 기차역 역사 사탕 탕수육 육지 지하철 철도 도넛 넛 여행 행복 복숭아 아침 침대 대통령 령 야구 구조 조끼 끼니 니 노트 트램펄린 린 이슬 슬리퍼 퍼즐 예절 절약 약국 국수 수학 학교 교실 실수 수레 레슬링 링 육상 상자 자판기 기찻길 길 냉장고 고무 무대 대추 추억 억지 지렁이 이삭 삭발 발명 명함 함정 정류장 장어 어금니 니체 체육 육포 포크 크레파스 스케치북 북극 극장 장화 화분 분필 필름 름 유모차 차키 키다리 리액션 션 염소 소방관 관객 객실 실내화 화가 가위 위인 인사 사다리 리필 필기 기사 사진 진주 주먹 먹이 이름표 표범 범인 인어 어묵 묵 용기 기도 도깨비 비둘기 기관차 차선 선생님 님 연어 어제 제주도 도장 장수풍뎅이 이삿짐 짐 노을 을".split(" ").filter(w=>w.length>=2);
+const DIC=[...new Set(D)];
+const sp=c=>{ const k=c.charCodeAt(0)-0xAC00; if(k<0||k>=11172) return null; return [Math.floor(k/588),Math.floor((k%588)/28),k%28]; };
+const mk=(a,b,c)=>String.fromCharCode(0xAC00+a*588+b*28+c);
+function alts(c){ const s=sp(c); if(!s) return [c]; const [i,v,f]=s, R=[c]; const Y=[2,6,7,12,17,20]; /* ㅑㅕㅖㅛㅠㅣ */
+  if(i===5){ if(Y.includes(v)) R.push(mk(11,v,f)); else if([0,1,8,11,13,18].includes(v)) R.push(mk(2,v,f)); }
+  if(i===2&&Y.includes(v)) R.push(mk(11,v,f)); return R; }
+let chain=[], over=false, left=15, T=null; const st=load("wordchain-v1",{win:0,lose:0});
+function last(){ return chain.length?chain[chain.length-1].w.slice(-1):null; }
+function ok(w){ const l=last(); return !l||alts(l).includes(w[0]); }
+function render(msg){ store("wordchain-v1",st); const l=last();
+  $("hero").innerHTML=over?`<div class="v">${msg}</div><div class="s">${chain.length}단어 이어감 · 전적 ${st.win}승 ${st.lose}패</div>`:`<div class="t">${l?"이 글자로 시작해요":"아무 단어나 먼저 시작!"}</div><div class="v" style="font-size:56px">${l?alts(l).join(" / "):"🎮"}</div><div class="s">${msg||`내 차례 · ${st.win}승 ${st.lose}패`}</div>`;
+  $("cnt").textContent=chain.length+"개"; $("chain").innerHTML=chain.map(x=>`<span class="btn sm" style="${x.me?"background:#b08cff;color:#1a0a3a;font-weight:800":""}">${x.me?"🙋":"🤖"} ${x.w}</span>`).join(""); }
+function timer(){ clearInterval(T); left=15; T=setInterval(()=>{ left-=.1; $("bar").style.width=Math.max(0,left/15*100)+"%"; if(left<=0){ clearInterval(T); end(false,"⏰ 시간 초과! 졌어요 😢"); } },100); }
+function end(win,msg){ over=true; clearInterval(T); win?st.win++:st.lose++; if(win) confetti(80); render(msg); }
+$("go").onclick=()=>{ if(over) return; const w=$("w").value.trim(); if(!/^[가-힣]{2,}$/.test(w)) return toast("두 글자 이상 한글로!"); if(!ok(w)) return toast(`'${alts(last()).join("/")}'(으)로 시작해야 해요`); if(chain.some(x=>x.w===w)) return toast("이미 나온 단어예요");
+  chain.push({w,me:1}); $("w").value=""; clearInterval(T); render("🤖 생각 중…");
+  setTimeout(()=>{ const a=alts(w.slice(-1)), c=DIC.filter(x=>a.includes(x[0])&&!chain.some(y=>y.w===x)); if(!c.length) return end(true,`🎉 이겼어요! 🤖 '${w.slice(-1)}'(으)로 시작하는 말을 몰라요`);
+    chain.push({w:c[Math.floor(Math.random()*c.length)]}); render(); timer(); $("w").focus(); },700); };
+$("w").onkeydown=e=>{ if(e.key==="Enter") $("go").click(); };
+$("giveup").onclick=()=>{ if(!over) end(false,"🏳️ 다음엔 이겨요!"); };
+$("restart").onclick=()=>{ chain=[]; over=false; clearInterval(T); $("bar").style.width="100%"; render(); };
+render();
+
+</script>
+</body>
+</html>

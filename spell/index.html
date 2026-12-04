@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>헷갈리는 맞춤법</title>
+<style>
+:root{--bg:#0e0f1c;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--up:#ff4d5e;--down:#4d8cff;--acc:#ffb21e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,var(--glow,#3a1d2e) 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:var(--blob,#ff4d5e);filter:blur(140px);opacity:.16;top:-220px;right:-160px;z-index:-1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+h1 span{background:linear-gradient(90deg,var(--g1,#ff7a8a),var(--g2,#ffcf5a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 small{font-size:12px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr 1fr}}
+.grid>*,.grid3>*,label{min-width:0}
+.inp{min-width:0}
+label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:17px;font-weight:700;padding:10px 0}
+.inp select option{color:#000}
+.inp span{color:var(--muted);font-size:13px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text],input[type=date],input[type=time],input[type=number]:not(.inp>input),textarea,select.box{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none;color-scheme:dark}
+select.box option{color:#000}
+.hint{font-size:11px;color:var(--muted)}
+.hero:empty{display:none}
+.hero{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,var(--c1,#c43a4a),var(--c2,#ff7a45));box-shadow:0 24px 50px -18px var(--c1,#c43a4a);position:relative;overflow:hidden}
+.hero .t{font-size:14px;opacity:.92}
+.hero .v{font-size:clamp(32px,9vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.hero .s{font-size:14px;margin-top:6px;opacity:.95}
+.rows>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.rows>div:first-child{border-top:none}
+.rows b{font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:76px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:13px}
+.seg button.on{background:#fff;color:#1e1a2e;border-color:#fff}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.primary{background:linear-gradient(135deg,var(--b1,#ff4d5e),var(--b2,#ff9f1c));border:none;font-weight:800}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.up{color:var(--up)}.down{color:var(--down)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+th{color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+canvas{width:100%;display:block}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.row-in{display:grid;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row-in:first-child{border-top:none}
+.row-in input,.row-in select{width:100%;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px;color:#fff;font-size:14px;font-weight:700;outline:none}
+.row-in select option{color:#000}
+.x{background:none;border:none;color:var(--muted);font-size:18px;padding:0 4px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+body{--glow:#0f3440;--blob:#7fd8e8;--g1:#b0ecf5;--g2:#ffe08a;--b1:#2b8fa3;--b2:#7fd8e8;--acc:#7fd8e8}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>✍️ 헷갈리는 <span>맞춤법</span></h1>
+  <p class="sub">둘 중 맞는 말은? 퀴즈로 익히고 검색도 돼요</p>
+<a href="../" style="display:inline-block;margin-bottom:6px;font-size:13px;color:var(--muted);text-decoration:none">← 🍯 모두의 꿀단지</a>
+  <div class="panel"><div class="seg" id="mode"><button data-v="quiz">✏️ 퀴즈</button><button data-v="list">📖 모아보기</button></div></div>
+  <div id="view"></div>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const won=x=>(x<0?"-":"")+Math.round(Math.abs(x)).toLocaleString()+"원";
+function big(x){ const a=Math.abs(x), s=x<0?"-":""; if(a>=1e8){ const e=Math.floor(a/1e8), r=Math.round((a%1e8)/1e4); return s+e+"억"+(r?" "+r.toLocaleString()+"만":"")+"원"; } if(a>=1e4) return s+Math.round(a/1e4).toLocaleString()+"만원"; return s+Math.round(a).toLocaleString()+"원"; }
+const pct=(x,d=2)=>(x>0?"+":"")+(isFinite(x)?x.toFixed(d):"0")+"%";
+const cls=x=>x>0?"up":x<0?"down":"";
+const num=(x,d=0)=>isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):"-";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(key,def){ try{ return Object.assign(def,JSON.parse(localStorage.getItem(key)||"{}")); }catch(e){ return def; } }
+function store(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); }catch(e){} }
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+async function copyText(t,msg){ try{ await navigator.clipboard.writeText(t); }catch(e){ const x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); } toast(msg||"복사했어요"); }
+function bindInputs(ids,st,cb){ ids.forEach(k=>{ const el=$(k); if(!el) return; el.value=st[k]; el.addEventListener("input",()=>{ st[k]= el.type==="number"||el.type==="range" ? (el.value===""?0:+el.value) : el.value; cb(); }); }); }
+function bindSeg(id,st,key,cb){ const seg=$(id); [...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===String(st[key]))); seg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st[key]=b.dataset.v; [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); cb(); }; }
+function confetti(n=70){ const cs=["#ff4d5e","#ffcf5a","#19e3b1","#4d8cff","#b49bff","#fff"]; for(let i=0;i<n;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length]; p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px"; document.body.appendChild(p); setTimeout(()=>p.remove(),3800); } }
+/* 선 그래프: series=[{pts:[[x,y],...],color,fill?,width?}], xFmt(x), yFmt(y) */
+function lineChart(cv,series,o={}){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight||240; cv.width=W*dpr; cv.height=H*dpr;
+  const x=cv.getContext("2d"); x.scale(dpr,dpr); x.clearRect(0,0,W,H);
+  const all=series.flatMap(s=>s.pts); if(!all.length) return;
+  const minX=Math.min(...all.map(p=>p[0])), maxX=Math.max(...all.map(p=>p[0]))||1;
+  const lo=Math.min(...all.map(p=>p[1])), hi=Math.max(...all.map(p=>p[1])), pad=(hi-lo)*.15||Math.abs(hi)*.05||1;
+  const minY=o.zero===false?lo-pad:Math.min(0,lo), maxY=o.zero===false?hi+pad:(hi*1.08||1);
+  const L=52,R=12,T=12,B=24, X=v=>L+(W-L-R)*(v-minX)/((maxX-minX)||1), Y=v=>T+(H-T-B)*(1-(v-minY)/((maxY-minY)||1));
+  x.font="11px sans-serif"; x.strokeStyle=o.grid||"rgba(255,255,255,.08)"; x.fillStyle=o.ink||"rgba(255,255,255,.5)";
+  for(let i=0;i<=4;i++){ const v=minY+(maxY-minY)*i/4, y=Y(v); x.beginPath(); x.moveTo(L,y); x.lineTo(W-R,y); x.stroke(); x.textAlign="right"; x.fillText((o.yFmt||(v=>Math.round(v)))(v),L-6,y+4); }
+  const ticks=o.xTicks||6; x.textAlign="center";
+  for(let i=0;i<=ticks;i++){ const v=minX+(maxX-minX)*i/ticks; x.fillText((o.xFmt||(v=>Math.round(v)))(v),X(v),H-6); }
+  series.forEach(s=>{ if(!s.pts.length) return;
+    if(s.fill){ x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.lineTo(X(s.pts[s.pts.length-1][0]),Y(minY)); x.lineTo(X(s.pts[0][0]),Y(minY)); x.closePath(); x.fillStyle=s.fill; x.fill(); }
+    x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.strokeStyle=s.color; x.lineWidth=s.width||3; x.lineJoin="round"; if(s.dash) x.setLineDash(s.dash); x.stroke(); x.setLineDash([]); });
+  if(o.mark){ const [mx,my,label]=o.mark, px=X(mx), py=Y(my); x.beginPath(); x.arc(px,py,7,0,Math.PI*2); x.fillStyle="#fff"; x.fill(); x.font="bold 13px sans-serif"; x.fillStyle=o.ink||"#fff"; x.textAlign=px>W-80?"right":px<80?"left":"center"; x.fillText(label,px,py-14); }
+}
+
+
+const S=[["돼요","되요","'되어요'의 준말이라 '돼요'. '되'와 '돼'는 '되어'를 넣어 말이 되면 '돼'."],["안 돼","안 되","'안 되어'가 줄어 '안 돼'."],["됐다","됬다","'되었다'의 준말 → '됐다'. '됬'은 없는 글자예요."],["봬요","뵈요","'뵈어요'의 준말 → '봬요'."],["며칠","몇일","'몇 일'이 아니라 언제나 '며칠'."],["금세","금새","'금시에'가 줄어든 말이라 '금세'."],["웬일","왠일","'왠'은 '왠지'에만 써요. 나머진 '웬'(웬일, 웬만하면)."],["왠지","웬지","'왜인지'의 준말이라 '왠지'."],["웬만하면","왠만하면","'웬'이 맞아요."],["어떡해","어떻해","'어떻게 해'의 준말 → '어떡해'. '어떻게'는 부사."],["설거지","설겆이","표준어는 '설거지'."],["희한하다","희안하다","'희한(稀罕)' — 드물 희, 드물 한."],["역할","역활","'역할(役割)'."],["오랜만","오랫만","'오래간만'의 준말 → '오랜만'."],["일일이","일일히","'-이'로 끝나요: 일일이, 깨끗이, 곰곰이."],["깨끗이","깨끗히","'ㅅ' 받침 뒤에는 '-이'."],["곰곰이","곰곰히","'곰곰이'가 표준어."],["바람","바램","희망하는 건 '바람'. '바래다'는 색이 바랠 때."],["어이없다","어의없다","'어이'(어처구니)가 없는 것."],["무난하다","문안하다","'무난(無難)' 어려움이 없다."],["할게","할께","'-ㄹ게'는 [께]로 소리 나도 '게'로 써요."],["굳이","구지","'굳다'에서 온 말 → '굳이'."],["드러나다","들어나다","숨은 게 보이게 되는 건 '드러나다'."],["낫다","낳다","병이 '낫다', 아기를 '낳다'."],["가르치다","가리키다","가르치다=배우게 하다, 가리키다=손가락으로. (문제: 수학을 ○○○○)"],["맞히다","맞추다","정답을 '맞히다', 퍼즐·짝을 '맞추다'. (문제: 정답을 ○○○)"],["~든지","~던지","선택은 '-든지'(먹든지 말든지), 과거 회상은 '-던지'."],["로서","로써","자격은 '로서'(학생으로서), 수단은 '로써'(대화로써). (문제: 학생○○ 할 일)"],["어쭙잖다","어줍잖다","표준어는 '어쭙잖다'."],["눈곱","눈꼽","표준어는 '눈곱'."],["찌개","찌게","김치'찌개'."],["떡볶이","떡볶기","'볶다'+'-이' → 떡볶이."],["내로라하는","내노라하는","'내로라'가 맞아요."],["널찍하다","넓직하다","소리 나는 대로 '널찍하다'."],["어차피","어짜피","'어차피(於此彼)'."],["예요","이예요","받침 없으면 '예요'(학교예요 ❌ → 친구예요 ⭕), 받침 있으면 '이에요'."],["안","않","'안'은 '아니'(안 먹어), '않'은 '아니하'(먹지 않아)."]];
+const st=load("spell-v1",{mode:"quiz",ok:0,n:0}); let q=null, lock=false, qtxt="";
+bindSeg("mode",st,"mode",render);
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-pick]"); if(!b||lock) return; lock=true; const ok=b.dataset.pick==="0"; st.n++; if(ok) st.ok++; store("spell-v1",st);
+  $("res").innerHTML=`<div style="font-size:20px;font-weight:900;color:${ok?"#19e3b1":"#ff8a7a"}">${ok?"⭕ 정답!":"❌ 아쉬워요"} '${S[q][0]}'</div><p style="margin-top:6px">${S[q][2]}</p><button class="btn primary" id="nx" style="width:100%;margin-top:10px;padding:12px">다음 문제 ▶</button>`; $("nx").onclick=()=>{ q=null; render(); }; });
+document.addEventListener("input",e=>{ if(e.target.id==="q"){ qtxt=e.target.value.trim(); list(); } });
+function list(){ $("ls").innerHTML=S.filter(s=>!qtxt||s.join(" ").includes(qtxt)).map(s=>`<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.07)"><b style="color:#19e3b1">⭕ ${s[0]}</b> <span style="color:#ff8a7a;text-decoration:line-through">❌ ${s[1]}</span><div class="hint" style="margin-top:3px">${s[2]}</div></div>`).join("")||`<p class="hint">없어요</p>`; }
+function render(){ store("spell-v1",st);
+  if(st.mode==="list"){ $("view").innerHTML=`<div class="panel"><input type="text" id="q" placeholder="🔍 검색 (예: 되)" value="${esc(qtxt)}"><div id="ls"></div></div>`; list(); return; }
+  if(q===null){ q=Math.floor(Math.random()*S.length); lock=false; } const order=Math.random()<.5?[0,1]:[1,0];
+  $("view").innerHTML=`<div class="hero" style="--c1:#2b8fa3;--c2:#b06cff"><div class="t">맞힌 개수 ${st.ok} / ${st.n}</div><div class="v" style="font-size:26px">어느 쪽이 맞을까요?</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">${order.map(i=>`<button class="btn" data-pick="${i}" style="padding:24px 6px;font-size:22px;font-weight:900">${S[q][i]}</button>`).join("")}</div><div class="panel" id="res"><p class="hint">하나를 눌러요</p></div>`; }
+render();
+
+</script>
+</body>
+</html>
