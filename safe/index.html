@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전세 사기 예방 체크</title>
+<style>
+  :root{--bg:#0c1a1f;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--g:#19b98a;--y:#ffb21e;--r:#e0475b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,#3a2a1d 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:700px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+  h1 span{background:linear-gradient(90deg,#ffcf5a,#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+  h3{font-size:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  h3 span{font-size:13px;color:var(--muted);font-weight:600}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .seg button{flex:1;min-width:90px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:13px}
+  .seg button.on{background:#fff;color:#3a2a10;border-color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+  .inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .inp input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:17px;font-weight:700;padding:10px 0}
+  .inp span{color:var(--muted);font-size:13px}
+  .hint{font-size:11px;color:var(--muted)}
+
+  .light{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:16px;border-radius:26px;padding:20px;background:rgba(255,255,255,.07);border:2px solid var(--c)}
+  .lamp{background:#1a1a1a;border-radius:20px;padding:10px 8px;display:grid;gap:8px}
+  .lamp i{width:38px;height:38px;border-radius:50%;background:#333;display:block;transition:.3s}
+  .lamp i.r.on{background:var(--r);box-shadow:0 0 22px var(--r)}
+  .lamp i.y.on{background:var(--y);box-shadow:0 0 22px var(--y)}
+  .lamp i.g.on{background:var(--g);box-shadow:0 0 22px var(--g)}
+  .light .t{font-size:13px;color:var(--muted)}
+  .light .v{font-size:28px;font-weight:900;color:var(--c)}
+  .light ul{margin-top:6px;padding-left:18px;font-size:13px}
+  .meter{position:relative;height:16px;border-radius:999px;background:linear-gradient(90deg,var(--g) 0 70%,var(--y) 70% 80%,var(--r) 80% 100%);margin:26px 0 8px}
+  .meter b{position:absolute;top:-24px;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+  .meter b::after{content:"";position:absolute;left:50%;top:20px;width:3px;height:22px;background:#fff;transform:translateX(-50%);border-radius:2px}
+  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .hug{display:grid;gap:6px;margin-top:12px}
+  .hug div{display:flex;justify-content:space-between;gap:10px;font-size:14px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 12px}
+  .ok{color:var(--g);font-weight:800}.no{color:var(--r);font-weight:800}
+  .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .item:first-of-type{border-top:none}
+  .item .q{font-size:14px}
+  .item .q small{display:block;font-size:12px;color:var(--muted)}
+  .item .q .crit{font-size:11px;font-weight:800;color:#ff8a9a;margin-left:4px}
+  .st{display:flex;gap:4px;flex:none}
+  .st button{padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .st button.on.ok{background:var(--g);border-color:var(--g);color:#fff}
+  .st button.on.bad{background:var(--r);border-color:var(--r);color:#fff}
+  .links{display:grid;gap:6px}
+  .links a{display:flex;justify-content:space-between;background:rgba(255,255,255,.05);border-radius:10px;padding:9px 12px;color:#fff;text-decoration:none;font-size:14px}
+  .links a span{color:var(--muted);font-size:12px}
+  .note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛡️ 전세 사기 <span>예방 체크</span></h1>
+  <p class="sub">계약 전에 숫자와 서류를 하나씩 확인해요</p>
+
+  <div class="panel">
+    <h3>🏠 집 정보</h3>
+    <div class="seg" id="type"><button data-v="apt" class="on">아파트</button><button data-v="villa">빌라·다세대·연립</button><button data-v="etc">오피스텔·다가구 등</button></div>
+    <div class="seg" id="region"><button data-v="metro" class="on">수도권</button><button data-v="local">그 외 지역</button></div>
+    <div class="grid">
+      <label>전세 보증금<div class="inp"><input type="number" id="dep" value="25000"><span>만원</span></div></label>
+      <label id="priceLab">매매 시세<div class="inp"><input type="number" id="price" value="35000"><span>만원</span></div><span class="hint" id="priceHint"></span></label>
+      <label style="grid-column:1/-1">선순위 채권 합계<div class="inp"><input type="number" id="prior" value="0"><span>만원</span></div><span class="hint">등기부 을구의 근저당 <b>채권최고액</b> 합계 (다가구면 먼저 들어온 세입자 보증금도 더하기)</span></label>
+    </div>
+  </div>
+
+  <div class="light" id="light"></div>
+
+  <div class="panel">
+    <h3>📊 전세가율 (보증금 + 선순위 ÷ 집값)</h3>
+    <div class="meter"><b id="mk"></b></div>
+    <div class="ticks"><span>0%</span><span>70% 주의</span><span>80% 위험</span><span>100%</span></div>
+    <div class="hug" id="hug"></div>
+  </div>
+
+  <div id="checks"></div>
+
+  <div class="panel">
+    <h3>🔗 직접 확인하는 곳</h3>
+    <div class="links">
+      <a href="http://www.iros.go.kr" target="_blank" rel="noopener">등기부등본 발급 <span>인터넷등기소</span></a>
+      <a href="https://www.gov.kr" target="_blank" rel="noopener">건축물대장 · 전입세대 열람 <span>정부24</span></a>
+      <a href="https://rt.molit.go.kr" target="_blank" rel="noopener">실거래가 조회 <span>국토부 실거래가</span></a>
+      <a href="https://www.realtyprice.kr" target="_blank" rel="noopener">공시가격 조회 <span>부동산공시가격 알리미</span></a>
+      <a href="https://www.khug.or.kr" target="_blank" rel="noopener">전세보증금반환보증 <span>HUG 주택도시보증공사</span></a>
+      <a href="https://www.vworld.kr" target="_blank" rel="noopener">공인중개사 등록 확인 <span>브이월드</span></a>
+    </div>
+  </div>
+
+  <p class="note">
+    HUG 전세보증금반환보증 기준(2026): 보증금 + 선순위 채권이 주택가격의 90% 이하, 선순위 채권은 주택가격의 60% 이내, 보증금 한도 수도권 7억·그 외 5억. 빌라 등은 공시가격의 140%를 주택가격으로 봐서, 사실상 공시가격의 126%가 보증금 상한이에요.<br>
+    이 페이지는 스스로 점검하는 도구예요. 실제 보증 가입 가능 여부는 HUG·HF·SGI에 계약 전에 꼭 확인하고, 계약서 특약은 전문가와 상의하세요.
+  </p>
+</div>
+
+<script>
+const CHECKS=[
+ ["📄 계약 전 서류 확인",[
+   ["갑구에 압류·가압류·가처분·경매 없음","등기부등본 '갑구'",1],
+   ["신탁등기가 아님","신탁이면 수탁자(신탁사) 동의 없이는 계약 위험",1],
+   ["계약하는 사람 = 등기부 소유자","신분증 진위까지 확인 (정부24·ARS 1382)",1],
+   ["대리인이면 위임장 + 인감증명서","소유자와 직접 통화로 확인",1],
+   ["건축물대장에 '위반건축물' 없음","위반건축물은 보증보험·대출이 막힐 수 있어요",0],
+   ["집주인 국세·지방세 체납 없음","임대인 동의 또는 열람 신청으로 미납세금 확인",0],
+   ["선순위 세입자 확인","전입세대 열람 · 확정일자 부여현황 (다가구 필수)",0],
+   ["실거래가로 시세 확인","주변 매매가와 비교, 전세가 너무 높지 않은지",0],
+   ["공인중개사 등록 확인","등록된 중개사무소인지, 보증보험 가입 여부",0]]],
+ ["✍️ 계약할 때",[
+   ["계약금은 소유자 명의 계좌로","다른 사람 계좌로 보내달라면 멈추세요",1],
+   ["특약: 잔금 다음날까지 근저당 설정 금지","어기면 계약 해제 + 손해배상",0],
+   ["특약: 보증보험 가입 안 되면 계약 무효","계약금 전액 반환 조건",0]]],
+ ["🔑 잔금·입주 때",[
+   ["잔금 직전 등기부 다시 떼보기","계약 후 대출·압류가 새로 생기지 않았는지",1],
+   ["전입신고 + 확정일자 (잔금 당일)","대항력·우선변제권의 핵심",1],
+   ["전세보증보험 가입 신청","계약 기간 절반이 지나기 전까지 가능하지만 빠를수록 좋아요",0]]]
+];
+const $=id=>document.getElementById(id);
+const KEY="safe-v1";
+let st={type:"apt",region:"metro",dep:25000,price:35000,prior:0,checks:{}};
+try{ st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+function man(x){ x=Math.round(x); if(x<=0) return "0원"; const e=Math.floor(x/10000), r=x%10000; return (e?e+"억"+(r?" ":""):"")+(r?r.toLocaleString()+"만":"")+"원"; }
+
+function analyze(){
+  const housePrice = st.type==="apt" ? st.price : st.price*1.4;
+  const total=st.dep+st.prior, ratio= housePrice? total/housePrice*100 : 0;
+  const limit= st.region==="metro"?70000:50000;
+  const hug=[
+    ["보증금 + 선순위 ≤ 주택가격의 90%", total<=housePrice*0.9, `${man(total)} / 기준 ${man(housePrice*0.9)}`],
+    ["선순위 채권 ≤ 주택가격의 60%", st.prior<=housePrice*0.6, `${man(st.prior)} / 기준 ${man(housePrice*0.6)}`],
+    [`보증금 ${st.region==="metro"?"7억":"5억"} 이하`, st.dep<=limit, man(st.dep)]
+  ];
+  const hugOk=hug.every(h=>h[1]);
+  const maxDep=Math.max(0,housePrice*0.9-st.prior);
+  let crit=0, bad=0, critBad=0, unchecked=0;
+  CHECKS.forEach((g,gi)=>g[1].forEach((it,ii)=>{ const v=st.checks[`${gi}-${ii}`]; if(it[2]) crit++; if(v==="bad"){ bad++; if(it[2]) critBad++; } if(!v && it[2]) unchecked++; }));
+  const reasons=[]; let level="g";
+  if(ratio>=80){ level="r"; reasons.push(`전세가율 ${ratio.toFixed(0)}% — 집값이 조금만 떨어져도 보증금을 못 돌려받을 수 있어요`); }
+  else if(ratio>=70){ level="y"; reasons.push(`전세가율 ${ratio.toFixed(0)}% — 주의 구간이에요`); }
+  if(!hugOk){ level="r"; reasons.push("HUG 전세보증보험 가입 기준을 못 맞춰요"); }
+  if(critBad){ level="r"; reasons.push(`핵심 항목 ${critBad}개에서 문제 발견`); }
+  else if(bad){ if(level==="g") level="y"; reasons.push(`확인 항목 ${bad}개에서 문제 발견`); }
+  if(unchecked && level==="g"){ level="y"; reasons.push(`아직 확인 안 한 핵심 항목 ${unchecked}개`); }
+  if(!reasons.length) reasons.push("숫자와 핵심 서류 모두 양호해요. 잔금 날 등기부 한 번 더!");
+  return {housePrice,ratio,hug,hugOk,maxDep,level,reasons};
+}
+
+function render(){
+  try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){}
+  $("priceLab").firstChild.textContent = st.type==="apt" ? "매매 시세" : "공시가격";
+  const a=analyze();
+  $("priceHint").textContent = st.type==="apt" ? "KB시세·실거래가 기준" : `공시가격 × 140% = 주택가격 ${man(a.housePrice)} (보증금 상한 ≈ 공시가 126%)`;
+  const col={g:"var(--g)",y:"var(--y)",r:"var(--r)"}[a.level];
+  $("light").style.setProperty("--c",col);
+  $("light").innerHTML=`<div class="lamp"><i class="r ${a.level==="r"?"on":""}"></i><i class="y ${a.level==="y"?"on":""}"></i><i class="g ${a.level==="g"?"on":""}"></i></div>
+    <div><div class="t">종합 판정</div><div class="v">${{g:"안전해 보여요",y:"주의가 필요해요",r:"위험해요! 계약 멈춤"}[a.level]}</div><ul>${a.reasons.map(r=>`<li>${r}</li>`).join("")}</ul></div>`;
+  const pos=Math.min(100,Math.max(0,a.ratio));
+  $("mk").style.left=pos+"%"; $("mk").textContent=`${a.ratio.toFixed(1)}%`;
+  $("hug").innerHTML=`<div style="font-weight:800"><span>HUG 보증보험 가입 기준</span><span class="${a.hugOk?"ok":"no"}">${a.hugOk?"✅ 충족":"❌ 미충족"}</span></div>`+
+    a.hug.map(([n,ok,d])=>`<div><span>${n}<br><small style="color:var(--muted)">${d}</small></span><span class="${ok?"ok":"no"}">${ok?"OK":"초과"}</span></div>`).join("")+
+    `<div><span>보증보험 기준으로 안전한 최대 보증금</span><b>${man(a.maxDep)}</b></div>`;
+}
+function renderChecks(){
+  $("checks").innerHTML=CHECKS.map(([title,items],gi)=>{
+    const done=items.filter((_,ii)=>st.checks[`${gi}-${ii}`]).length;
+    return `<div class="panel"><h3>${title}<span>${done}/${items.length}</span></h3>`+items.map(([q,tip,crit],ii)=>{ const k=`${gi}-${ii}`, v=st.checks[k];
+      return `<div class="item"><div class="q">${q}${crit?'<span class="crit">핵심</span>':""}<small>${tip}</small></div>
+        <div class="st" data-k="${k}"><button class="ok ${v==="ok"?"on":""}" data-v="ok">✅ 확인</button><button class="bad ${v==="bad"?"on":""}" data-v="bad">⚠️ 문제</button></div></div>`; }).join("")+`</div>`;
+  }).join("");
+}
+$("checks").onclick=e=>{ const b=e.target.closest(".st button"); if(!b) return; const k=b.parentElement.dataset.k; st.checks[k]= st.checks[k]===b.dataset.v ? null : b.dataset.v; renderChecks(); render(); };
+["dep","price","prior"].forEach(k=>{ $(k).value=st[k]; $(k).addEventListener("input",()=>{ st[k]=+$(k).value||0; render(); }); });
+["type","region"].forEach(k=>{ const seg=$(k); [...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===st[k]));
+  seg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st[k]=b.dataset.v; [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); render(); }; });
+renderChecks(); render();
+</script>
+</body>
+</html>
