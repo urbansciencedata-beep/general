@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴근 후 뭐 하지?</title>
+<style>
+  :root{--bg:#0b0f24;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--acc:#7b6cff;--acc2:#ff6cb5}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;
+    background:linear-gradient(180deg,#1a1450 0%,#2a1a5e 30%,#5e2a6e 70%,#8c3a5e 100%) fixed;min-height:100vh;line-height:1.5;overflow-x:hidden}
+  .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .sky span{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+  .moon{position:fixed;top:40px;right:8%;width:80px;height:80px;border-radius:50%;background:#ffeebb;box-shadow:0 0 60px 10px rgba(255,238,187,.35);z-index:-1}
+  .moon::after{content:"";position:absolute;width:80px;height:80px;border-radius:50%;background:#2a1a5e;top:-14px;left:22px}
+  .city{position:fixed;left:0;right:0;bottom:0;height:110px;z-index:-1;opacity:.55;
+    background:
+      linear-gradient(#0b0f24,#0b0f24) 2% 100%/7% 70% no-repeat,linear-gradient(#0b0f24,#0b0f24) 10% 100%/5% 45% no-repeat,
+      linear-gradient(#0b0f24,#0b0f24) 16% 100%/9% 85% no-repeat,linear-gradient(#0b0f24,#0b0f24) 27% 100%/6% 55% no-repeat,
+      linear-gradient(#0b0f24,#0b0f24) 34% 100%/8% 95% no-repeat,linear-gradient(#0b0f24,#0b0f24) 44% 100%/5% 60% no-repeat,
+      linear-gradient(#0b0f24,#0b0f24) 51% 100%/10% 78% no-repeat,linear-gradient(#0b0f24,#0b0f24) 63% 100%/6% 50% no-repeat,
+      linear-gradient(#0b0f24,#0b0f24) 71% 100%/8% 90% no-repeat,linear-gradient(#0b0f24,#0b0f24) 81% 100%/7% 62% no-repeat,
+      linear-gradient(#0b0f24,#0b0f24) 90% 100%/9% 80% no-repeat}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:600px;margin:0 auto;padding:28px 16px 140px;text-align:center}
+  h1{font-size:32px;font-weight:900;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,#ffd36e,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .panel{background:rgba(15,10,40,.45);border:1px solid var(--line);border-radius:22px;padding:16px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:left;margin-top:14px}
+
+  /* 조건 */
+  .cond{display:grid;gap:12px}
+  .cond .row b{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:70px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:700;color:var(--muted);transition:.15s}
+  .seg button.on{background:#fff;color:#2a1a5e;border-color:#fff}
+
+  /* 슬롯 */
+  .machine{margin:22px auto 0;max-width:420px;border-radius:30px;padding:16px;background:linear-gradient(160deg,#ffcf5a,#ff7a45);box-shadow:0 26px 50px -16px rgba(255,122,69,.7),inset 0 -6px 0 rgba(0,0,0,.15)}
+  .marquee{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+  .marquee i{width:10px;height:10px;border-radius:50%;background:#fff;opacity:.4}
+  .marquee.run i{animation:blink .4s infinite alternate}
+  .marquee.run i:nth-child(even){animation-delay:.2s}
+  @keyframes blink{to{opacity:1;box-shadow:0 0 8px #fff}}
+  .window{height:150px;border-radius:20px;background:#fff;overflow:hidden;position:relative;box-shadow:inset 0 8px 16px rgba(0,0,0,.25),inset 0 -8px 16px rgba(0,0,0,.25)}
+  .window::before,.window::after{content:"";position:absolute;left:0;right:0;height:40px;z-index:2;pointer-events:none}
+  .window::before{top:0;background:linear-gradient(#fff,rgba(255,255,255,0))}
+  .window::after{bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff)}
+  .line{position:absolute;left:10px;right:10px;top:50%;height:0;border-top:3px dashed rgba(255,122,69,.6);z-index:3}
+  .reel{position:absolute;left:0;right:0;top:0;will-change:transform}
+  .cell{height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a1a5e}
+  .cell .e{font-size:58px;line-height:1}
+  .cell .n{font-size:20px;font-weight:900;margin-top:6px}
+  .lever{width:100%;margin-top:14px;padding:16px;border:none;border-radius:18px;background:#2a1a5e;color:#fff;font-size:18px;font-weight:900;box-shadow:0 6px 0 #15103a;transition:transform .1s,box-shadow .1s}
+  .lever:active{transform:translateY(4px);box-shadow:0 2px 0 #15103a}
+  .lever:disabled{opacity:.7}
+  .pool{font-size:12px;color:#2a1a5e;margin-top:8px;font-weight:700;text-align:center;opacity:.8}
+
+  /* 결과 */
+  .result{display:none;margin-top:18px}
+  .result.show{display:block;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+  .rcard{border-radius:26px;padding:22px;background:rgba(255,255,255,.95);color:#2a1a5e;text-align:left;box-shadow:0 24px 50px -18px rgba(0,0,0,.6)}
+  .rcard .top{display:flex;gap:14px;align-items:center}
+  .rcard .e{font-size:56px;line-height:1}
+  .rcard .t{font-size:13px;font-weight:800;opacity:.6}
+  .rcard .n{font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .tags span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#efeaff;color:#5b4bd6}
+  .plan{margin-top:14px;border-top:1px dashed #d8d0f5;padding-top:12px;display:grid;gap:6px;font-size:14px}
+  .plan div{display:flex;gap:10px}
+  .plan b{min-width:52px;color:#7b6cff;font-variant-numeric:tabular-nums}
+  .tip{margin-top:12px;background:#fff4e0;border-radius:14px;padding:10px 12px;font-size:14px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .btn{background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px}
+  .btn:hover{background:rgba(255,255,255,.22)}
+  .btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;font-weight:800}
+
+  .log h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .log h3 span{font-size:12px;color:var(--muted);font-weight:600}
+  .log ul{list-style:none;display:grid;gap:6px}
+  .log li{font-size:14px;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between}
+  .log li small{color:var(--muted)}
+  .empty{font-size:13px;color:var(--muted)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div><div class="moon"></div><div class="city"></div>
+<div class="wrap">
+  <h1>🌆 퇴근 후 <span>뭐 하지?</span></h1>
+  <p class="sub" id="greet">오늘 저녁, 레버 한 번으로 정하기</p>
+
+  <div class="panel cond">
+    <div class="row"><b>🔋 오늘 체력</b><div class="seg" data-k="energy">
+      <button data-v="0">🪫 방전</button><button data-v="1" class="on">🙂 보통</button><button data-v="2">⚡ 쌩쌩</button></div></div>
+    <div class="row"><b>💸 예산</b><div class="seg" data-k="cost">
+      <button data-v="0">0원</button><button data-v="1" class="on">~2만원</button><button data-v="2">플렉스</button></div></div>
+    <div class="row"><b>⏳ 쓸 수 있는 시간</b><div class="seg" data-k="time">
+      <button data-v="0">1시간</button><button data-v="1" class="on">2~3시간</button><button data-v="2">밤새도록</button></div></div>
+    <div class="row"><b>👥 누구랑</b><div class="seg" data-k="with">
+      <button data-v="solo" class="on">혼자</button><button data-v="friend">친구·동료</button><button data-v="date">연인</button><button data-v="family">가족</button></div></div>
+  </div>
+
+  <div class="machine">
+    <div class="marquee" id="marquee"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="window"><div class="line"></div><div class="reel" id="reel"></div></div>
+    <button class="lever" id="lever">🎰 레버 당기기</button>
+    <div class="pool" id="pool"></div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="rcard" id="rcard"></div>
+    <div class="actions">
+      <button class="btn primary" id="doneBtn">✅ 오늘 이거 할래요</button>
+      <button class="btn" id="againBtn">🔄 다시 돌리기</button>
+    </div>
+  </div>
+
+  <div class="panel log">
+    <h3>📔 나의 퇴근 후 기록 <span id="streak"></span></h3>
+    <ul id="log"></ul>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 활동: 이름, 이모지, 체력(필요 최소~최대), 비용(0무료 1저렴 2비쌈), 시간(0:1h 1:2~3h 2:길게), 함께 할 수 있는 사람, 분, 팁 */
+const A=[
+  ["넷플릭스 정주행","📺",[0,1],0,[1,2],["solo","date","family"],150,"딱 3화만… 이라고 말하고 시작하기"],
+  ["반신욕 + 마스크팩","🛁",[0,1],0,[0,1],["solo"],60,"좋아하는 플레이리스트 틀고 20분 담그기"],
+  ["일찍 자기","😴",[0],0,[0,1,2],["solo"],480,"휴대폰은 침대에서 멀리! 내일의 나에게 주는 선물"],
+  ["배달 야식 파티","🍗",[0,1],1,[1],["solo","friend","date","family"],90,"메뉴는 점심 돌림판으로 정해도 좋아요"],
+  ["동네 산책","🚶",[0,1,2],0,[0,1],["solo","date","family"],45,"안 가본 골목으로 한 바퀴"],
+  ["한강 라면","🍜",[1,2],1,[1],["solo","friend","date"],120,"편의점 즉석 라면 기계 + 야경 = 완벽"],
+  ["헬스장 가기","🏋️",[1,2],0,[0,1],["solo","friend"],80,"오늘은 하체… 아니 상체로 하죠"],
+  ["러닝 5km","🏃",[2],0,[0,1],["solo","friend","date"],50,"처음 1km만 버티면 그다음은 노래가 끌어줘요"],
+  ["요가·스트레칭 영상","🧘",[0,1],0,[0],["solo","date"],30,"유튜브 20분 요가로 거북목 리셋"],
+  ["볼링","🎳",[1,2],1,[1],["friend","date","family"],100,"진 사람이 음료 쏘기 내기 필수"],
+  ["방탈출 카페","🔐",[1,2],2,[1],["friend","date"],90,"공포 테마는 미리 합의하고 가기"],
+  ["노래방","🎤",[1,2],1,[1,2],["solo","friend","date"],90,"첫 곡은 발라드로 목 풀기"],
+  ["영화관","🎬",[0,1],1,[1],["solo","friend","date","family"],140,"평일 저녁 할인 시간대 확인하기"],
+  ["서점 구경","📚",[0,1],1,[1],["solo","date"],80,"표지만 보고 한 권 골라보기"],
+  ["카페에서 책 읽기","☕",[0,1],1,[1],["solo","date"],100,"폰은 가방에 넣어두기"],
+  ["보드게임 카페","🎲",[1,2],1,[1,2],["friend","date","family"],150,"할리갈리로 몸풀기 → 스플렌더"],
+  ["포장마차 한잔","🏮",[1,2],1,[1,2],["friend","date"],120,"오뎅탕은 국물 리필 가능"],
+  ["오마카세 플렉스","🍣",[1,2],2,[1,2],["solo","friend","date"],120,"이번 달 고생한 나에게 주는 상"],
+  ["홈쿡 도전","🍳",[1,2],1,[1],["solo","date","family"],90,"냉장고 파먹기 레시피 검색해서 도전"],
+  ["다이어리 정리","📒",[0,1],0,[0],["solo"],40,"오늘 좋았던 일 3개만 적기"],
+  ["게임 한 판","🎮",[0,1,2],0,[0,1,2],["solo","friend","date"],120,"딱 한 판만… 의 함정 조심"],
+  ["자전거 타기","🚲",[1,2],0,[0,1],["solo","friend","date","family"],70,"따릉이 1시간권이면 충분해요"],
+  ["클라이밍","🧗",[2],2,[1],["solo","friend","date"],120,"초보는 일일 체험부터, 손바닥 주의"],
+  ["원데이 클래스","🎨",[1,2],2,[1],["solo","friend","date"],120,"향수·도자기·드로잉 중 하나 골라보기"],
+  ["드라이브","🚗",[1,2],1,[1,2],["solo","friend","date","family"],120,"목적지 없이 야경 맛집으로"],
+  ["전시회","🖼️",[1],2,[1],["solo","friend","date"],100,"야간 개장하는 미술관 찾아보기"],
+  ["찜질방","♨️",[0,1],1,[1,2],["solo","friend","family"],180,"식혜 + 맥반석 계란은 국룰"],
+  ["코인 세탁 & 정리","🧺",[0,1],1,[0,1],["solo"],60,"빨래 돌리는 동안 방 정리까지 끝내기"],
+  ["자기계발 공부","💻",[1,2],0,[0,1],["solo"],90,"강의 1강만 듣기. 시작이 반이에요"],
+  ["부모님께 전화","📞",[0,1,2],0,[0],["solo","family"],20,"그냥 목소리 듣고 싶어서 전화했다고 말하기"],
+  ["친구 집들이","🏠",[1,2],1,[1,2],["friend"],180,"휴지나 세제 하나 사들고 가기"],
+  ["야경 명소 가기","🌃",[1,2],0,[1],["solo","friend","date"],120,"남산·낙산공원처럼 가까운 곳부터"],
+  ["치맥","🍺",[0,1,2],1,[1,2],["solo","friend","date"],120,"양념 반 후라이드 반, 고민 끝"],
+  ["가족 외식","🍖",[0,1],2,[1],["family"],100,"오늘은 내가 쏜다! 한 번 해보기"],
+  ["멍 때리기","🫠",[0],0,[0],["solo"],30,"창밖 보면서 아무것도 안 하기, 이것도 휴식이에요"],
+  ["팟캐스트 들으며 정리","🎧",[0,1],0,[0],["solo"],50,"재밌는 에피소드 하나 틀고 집 정리"],
+  ["PC방","🖥️",[1,2],1,[1,2],["friend"],150,"라면 + 볶음밥 주문 필수"],
+  ["스파·마사지","💆",[0],2,[1],["solo","date"],90,"뭉친 어깨에 투자하는 날"]
+];
+
+const $=id=>document.getElementById(id);
+const KEY="evening-v1";
+let st={energy:1,cost:1,time:1,with:"solo",log:[]};
+try{ st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} };
+
+/* 조건 버튼 */
+document.querySelectorAll(".seg").forEach(seg=>{
+  const k=seg.dataset.k;
+  [...seg.children].forEach(b=>b.classList.toggle("on",String(st[k])===b.dataset.v));
+  seg.onclick=e=>{ const b=e.target.closest("button"); if(!b||spinning) return;
+    st[k]= k==="with" ? b.dataset.v : +b.dataset.v;
+    [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); save(); buildReel(); };
+});
+
+function matches(){
+  let list=A.filter(a=> st.energy>=a[2][0] && st.energy<=a[2][a[2].length-1] && a[3]<=st.cost && a[4].includes(st.time) && a[5].includes(st.with));
+  // 조건이 빡빡하면 시간 → 체력 → 예산 순으로 조건을 풀어요
+  if(list.length<3) list=A.filter(a=> st.energy>=a[2][0] && st.energy<=a[2][a[2].length-1] && a[3]<=st.cost && a[5].includes(st.with));
+  if(list.length<3) list=A.filter(a=> a[3]<=st.cost && a[5].includes(st.with));
+  if(list.length<3) list=A.filter(a=> a[5].includes(st.with));
+  return list.length?list:A;
+}
+
+/* 릴 */
+let pool=[], spinning=false, picked=null;
+const CELL=150;
+function buildReel(){
+  pool=matches();
+  $("pool").textContent=`지금 조건에 맞는 활동 ${pool.length}개 중에서 골라요`;
+  $("reel").style.transition="none"; $("reel").style.transform="translateY(0)";
+  $("reel").innerHTML=cell(pool[Math.floor(Math.random()*pool.length)]);
+}
+const cell=a=>`<div class="cell"><span class="e">${a[1]}</span><span class="n">${a[0]}</span></div>`;
+
+$("lever").onclick=()=>{
+  if(spinning) return; spinning=true; $("lever").disabled=true;
+  $("result").classList.remove("show"); $("marquee").classList.add("run");
+  const recent=st.log.slice(0,3).map(l=>l.name);
+  let cand=pool.filter(a=>!recent.includes(a[0])); if(!cand.length) cand=pool;
+  picked=cand[Math.floor(Math.random()*cand.length)];
+  const n=28+Math.floor(Math.random()*8), seq=[];
+  for(let i=0;i<n;i++) seq.push(pool[Math.floor(Math.random()*pool.length)]);
+  seq.push(picked);
+  const reel=$("reel");
+  reel.style.transition="none"; reel.style.transform="translateY(0)";
+  reel.innerHTML=seq.map(cell).join("");
+  reel.getBoundingClientRect();
+  const dur=3.2+Math.random()*.6;
+  reel.style.transition=`transform ${dur}s cubic-bezier(.12,.75,.15,1)`;
+  reel.style.transform=`translateY(${-CELL*(seq.length-1)}px)`;
+  // 틱 소리
+  let last=0; const t0=performance.now();
+  const tickLoop=()=>{ const m=new DOMMatrix(getComputedStyle(reel).transform); const idx=Math.floor(-m.m42/CELL);
+    if(idx!==last){ last=idx; beep(820,.03); } if(spinning) requestAnimationFrame(tickLoop); };
+  requestAnimationFrame(tickLoop);
+  setTimeout(()=>{ spinning=false; $("lever").disabled=false; $("marquee").classList.remove("run"); showResult(); }, dur*1000+80);
+};
+
+function showResult(){
+  const [name,e,,cost,,,mins,tip]=picked;
+  const now=new Date(), start=new Date(Math.max(now, new Date(now.getFullYear(),now.getMonth(),now.getDate(),18,30)));
+  start.setMinutes(Math.ceil(start.getMinutes()/10)*10,0,0);
+  const end=new Date(start.getTime()+mins*60000);
+  const hm=d=>`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  const costTxt=["무료","~2만원","플렉스"][cost], whoTxt={solo:"혼자",friend:"친구·동료랑",date:"연인이랑",family:"가족이랑"}[st.with];
+  $("rcard").innerHTML=`<div class="top"><span class="e">${e}</span><div><div class="t">오늘 저녁은</div><div class="n">${name}!</div></div></div>
+    <div class="tags"><span>${whoTxt}</span><span>💸 ${costTxt}</span><span>⏳ 약 ${mins>=60?Math.round(mins/6)/10+"시간":mins+"분"}</span></div>
+    <div class="plan"><div><b>${hm(start)}</b>${name} 시작 🚀</div><div><b>${hm(end)}</b>${mins>=400?"푹 자고 개운하게 기상 ☀️":"마무리하고 씻고 쉬기 🛌"}</div></div>
+    <div class="tip">💡 ${tip}</div>`;
+  $("result").classList.add("show");
+  $("result").scrollIntoView({behavior:"smooth",block:"center"});
+  beep(990,.2);
+}
+$("againBtn").onclick=()=>$("lever").click();
+$("doneBtn").onclick=()=>{
+  if(!picked) return;
+  const d=new Date(), key=`${d.getMonth()+1}/${d.getDate()}`;
+  st.log=st.log.filter(l=>l.date!==key);
+  st.log.unshift({date:key,name:picked[0],e:picked[1],ts:Date.now()}); st.log=st.log.slice(0,30); save(); renderLog();
+  confetti(); toast("좋아요! 오늘 저녁 즐겁게 보내세요 🌙");
+};
+function renderLog(){
+  $("log").innerHTML=st.log.length ? st.log.slice(0,7).map(l=>`<li><span>${l.e} ${l.name}</span><small>${l.date}</small></li>`).join("")
+    : `<li class="empty" style="background:none;padding:0">아직 기록이 없어요. 레버를 당겨보세요!</li>`;
+  // 연속 기록
+  let streak=0; const day=864e5, today=new Date(); today.setHours(0,0,0,0);
+  const days=new Set(st.log.map(l=>{ const d=new Date(l.ts); d.setHours(0,0,0,0); return d.getTime(); }));
+  for(let t=today.getTime(); days.has(t); t-=day) streak++;
+  $("streak").textContent= streak>=2 ? `🔥 ${streak}일 연속 알차게!` : `최근 ${Math.min(7,st.log.length)}개`;
+}
+
+/* 인사 */
+(function(){
+  const h=new Date().getHours();
+  $("greet").textContent = h<12 ? "아직 오전이지만… 퇴근 후를 미리 정해두면 하루가 버텨져요" :
+    h<18 ? "퇴근까지 조금만 더! 저녁 계획 미리 정하기 🌆" : h<22 ? "퇴근 완료! 오늘 저녁 뭐 할지 레버로 정해요 🎰" : "늦은 밤이네요. 오늘은 '일찍 자기'도 좋은 선택 😴";
+})();
+
+let ac;
+function beep(f,d=.1){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=f; o.type="triangle"; g.gain.value=.05; o.connect(g); g.connect(ac.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d); o.stop(ac.currentTime+d+.02); }catch(e){} }
+function confetti(){
+  const cs=["#ffd36e","#ff6cb5","#7b6cff","#19e3b1","#fff"];
+  for(let i=0;i<70;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length];
+    p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px";
+    document.body.appendChild(p); setTimeout(()=>p.remove(),3800); }
+}
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+for(let i=0;i<60;i++){ const s=document.createElement("span"); s.style.left=Math.random()*100+"%"; s.style.top=Math.random()*70+"%"; s.style.animationDelay=Math.random()*3+"s"; $("sky").appendChild(s); }
+
+buildReel(); renderLog();
+</script>
+</body>
+</html>
