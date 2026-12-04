@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물타기 계산기</title>
+<style>
+:root{--bg:#0e0f1c;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--up:#ff4d5e;--down:#4d8cff;--acc:#ffb21e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,var(--glow,#3a1d2e) 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:var(--blob,#ff4d5e);filter:blur(140px);opacity:.16;top:-220px;right:-160px;z-index:-1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+h1 span{background:linear-gradient(90deg,var(--g1,#ff7a8a),var(--g2,#ffcf5a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 small{font-size:12px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr 1fr}}
+.grid>*,.grid3>*,label{min-width:0}
+.inp{min-width:0}
+label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:17px;font-weight:700;padding:10px 0}
+.inp select option{color:#000}
+.inp span{color:var(--muted);font-size:13px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text],input[type=date],textarea,select.box{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none;color-scheme:dark}
+select.box option{color:#000}
+.hint{font-size:11px;color:var(--muted)}
+.hero{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,var(--c1,#c43a4a),var(--c2,#ff7a45));box-shadow:0 24px 50px -18px var(--c1,#c43a4a);position:relative;overflow:hidden}
+.hero .t{font-size:14px;opacity:.92}
+.hero .v{font-size:clamp(32px,9vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.hero .s{font-size:14px;margin-top:6px;opacity:.95}
+.rows>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.rows>div:first-child{border-top:none}
+.rows b{font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:76px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:13px}
+.seg button.on{background:#fff;color:#1e1a2e;border-color:#fff}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.primary{background:linear-gradient(135deg,var(--b1,#ff4d5e),var(--b2,#ff9f1c));border:none;font-weight:800}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.up{color:var(--up)}.down{color:var(--down)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+th{color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+canvas{width:100%;display:block}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.row-in{display:grid;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row-in:first-child{border-top:none}
+.row-in input,.row-in select{width:100%;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px;color:#fff;font-size:14px;font-weight:700;outline:none}
+.row-in select option{color:#000}
+.x{background:none;border:none;color:var(--muted);font-size:18px;padding:0 4px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+body{--glow:#1d3a5e;--blob:#4d8cff;--g1:#8ab4ff;--g2:#5fe3c0;--b1:#2f5bb7;--b2:#19b98a}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💧 물타기 <span>계산기</span></h1>
+  <p class="sub">추가로 사면 평단가가 얼마가 될까?</p>
+
+  <div class="panel">
+    <h3>📦 지금 보유</h3>
+    <div class="grid3">
+      <label>평단가<div class="inp"><input type="number" id="avg"><span>원</span></div></label>
+      <label>보유 수량<div class="inp"><input type="number" id="qty"><span>주</span></div></label>
+      <label>현재가<div class="inp"><input type="number" id="cur"><span>원</span></div></label>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>➕ 추가 매수 <small>여러 번 나눠 사는 것도 넣을 수 있어요</small></h3>
+    <div id="buys"></div>
+    <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" id="addBuy">＋ 매수 추가</button><button class="btn sm" id="fillCur">현재가로 채우기</button></div>
+  </div>
+
+  <div class="hero" id="hero" style="--c1:#2f5bb7;--c2:#19b98a"></div>
+
+  <div class="panel">
+    <h3>📍 가격 위치</h3>
+    <div id="ladder" style="position:relative;height:110px;margin:10px 6px 0"></div>
+  </div>
+  <div class="panel">
+    <h3>⚖️ 물타기 전 vs 후</h3>
+    <table><thead><tr><th></th><th>전</th><th>후</th></tr></thead><tbody id="cmp"></tbody></table>
+  </div>
+
+  <div class="panel">
+    <h3>🎯 평단을 얼마로 낮추고 싶나요?</h3>
+    <div class="grid"><label>목표 평단가<div class="inp"><input type="number" id="target"><span>원</span></div></label><div id="tRes" style="align-self:end;font-size:14px"></div></div>
+  </div>
+  <div class="panel">
+    <h3>🧮 현재가로 더 사면</h3>
+    <table><thead><tr><th>추가 수량</th><th>필요 금액</th><th>새 평단</th><th>본전까지</th></tr></thead><tbody id="tbl"></tbody></table>
+  </div>
+  <p class="note">수수료·세금은 빼고 계산했어요. 물타기는 평단을 낮춰주지만 손실 위험이 큰 종목에 돈을 더 넣는 일이기도 해요. 왜 떨어졌는지 먼저 확인하세요. 투자 판단과 책임은 본인에게 있어요.</p>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const won=x=>(x<0?"-":"")+Math.round(Math.abs(x)).toLocaleString()+"원";
+function big(x){ const a=Math.abs(x), s=x<0?"-":""; if(a>=1e8){ const e=Math.floor(a/1e8), r=Math.round((a%1e8)/1e4); return s+e+"억"+(r?" "+r.toLocaleString()+"만":"")+"원"; } if(a>=1e4) return s+Math.round(a/1e4).toLocaleString()+"만원"; return s+Math.round(a).toLocaleString()+"원"; }
+const pct=(x,d=2)=>(x>0?"+":"")+(isFinite(x)?x.toFixed(d):"0")+"%";
+const cls=x=>x>0?"up":x<0?"down":"";
+const num=(x,d=0)=>isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):"-";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(key,def){ try{ return Object.assign(def,JSON.parse(localStorage.getItem(key)||"{}")); }catch(e){ return def; } }
+function store(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); }catch(e){} }
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+async function copyText(t,msg){ try{ await navigator.clipboard.writeText(t); }catch(e){ const x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); } toast(msg||"복사했어요"); }
+function bindInputs(ids,st,cb){ ids.forEach(k=>{ const el=$(k); if(!el) return; el.value=st[k]; el.addEventListener("input",()=>{ st[k]= el.type==="number"||el.type==="range" ? (el.value===""?0:+el.value) : el.value; cb(); }); }); }
+function bindSeg(id,st,key,cb){ const seg=$(id); [...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===String(st[key]))); seg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st[key]=b.dataset.v; [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); cb(); }; }
+function confetti(n=70){ const cs=["#ff4d5e","#ffcf5a","#19e3b1","#4d8cff","#b49bff","#fff"]; for(let i=0;i<n;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length]; p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px"; document.body.appendChild(p); setTimeout(()=>p.remove(),3800); } }
+/* 선 그래프: series=[{pts:[[x,y],...],color,fill?,width?}], xFmt(x), yFmt(y) */
+function lineChart(cv,series,o={}){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight||240; cv.width=W*dpr; cv.height=H*dpr;
+  const x=cv.getContext("2d"); x.scale(dpr,dpr); x.clearRect(0,0,W,H);
+  const all=series.flatMap(s=>s.pts); if(!all.length) return;
+  const minX=Math.min(...all.map(p=>p[0])), maxX=Math.max(...all.map(p=>p[0]))||1;
+  const minY=Math.min(0,...all.map(p=>p[1])), maxY=Math.max(...all.map(p=>p[1]))*1.08||1;
+  const L=52,R=12,T=12,B=24, X=v=>L+(W-L-R)*(v-minX)/((maxX-minX)||1), Y=v=>T+(H-T-B)*(1-(v-minY)/((maxY-minY)||1));
+  x.font="11px sans-serif"; x.strokeStyle="rgba(255,255,255,.08)"; x.fillStyle="rgba(255,255,255,.5)";
+  for(let i=0;i<=4;i++){ const v=minY+(maxY-minY)*i/4, y=Y(v); x.beginPath(); x.moveTo(L,y); x.lineTo(W-R,y); x.stroke(); x.textAlign="right"; x.fillText((o.yFmt||(v=>Math.round(v)))(v),L-6,y+4); }
+  const ticks=o.xTicks||6; x.textAlign="center";
+  for(let i=0;i<=ticks;i++){ const v=minX+(maxX-minX)*i/ticks; x.fillText((o.xFmt||(v=>Math.round(v)))(v),X(v),H-6); }
+  series.forEach(s=>{ if(!s.pts.length) return;
+    if(s.fill){ x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.lineTo(X(s.pts[s.pts.length-1][0]),Y(minY)); x.lineTo(X(s.pts[0][0]),Y(minY)); x.closePath(); x.fillStyle=s.fill; x.fill(); }
+    x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.strokeStyle=s.color; x.lineWidth=s.width||3; x.lineJoin="round"; if(s.dash) x.setLineDash(s.dash); x.stroke(); x.setLineDash([]); });
+  if(o.mark){ const [mx,my,label]=o.mark, px=X(mx), py=Y(my); x.beginPath(); x.arc(px,py,7,0,Math.PI*2); x.fillStyle="#fff"; x.fill(); x.font="bold 13px sans-serif"; x.textAlign=px>W-80?"right":px<80?"left":"center"; x.fillText(label,px,py-14); }
+}
+
+
+const st=load("average-v1",{avg:80000,qty:50,cur:60000,target:70000,buys:[{p:60000,q:30}]});
+function rowsHTML(){ $("buys").innerHTML=st.buys.map((b,i)=>`<div class="row-in" style="grid-template-columns:1fr 1fr auto"><input type="number" data-i="${i}" data-k="p" value="${b.p}" placeholder="매수가"><input type="number" data-i="${i}" data-k="q" value="${b.q}" placeholder="수량"><button class="x" data-del="${i}">✕</button></div>`).join("")||`<p class="hint">추가 매수를 넣어주세요</p>`; }
+$("buys").addEventListener("input",e=>{ const i=e.target.dataset.i; if(i===undefined) return; st.buys[i][e.target.dataset.k]=+e.target.value||0; render(); });
+$("buys").addEventListener("click",e=>{ if(e.target.dataset.del!==undefined){ st.buys.splice(+e.target.dataset.del,1); rowsHTML(); render(); } });
+$("addBuy").onclick=()=>{ st.buys.push({p:st.cur,q:10}); rowsHTML(); render(); };
+$("fillCur").onclick=()=>{ st.buys.forEach(b=>b.p=st.cur); rowsHTML(); render(); };
+bindInputs(["avg","qty","cur","target"],st,()=>render());
+
+function render(){
+  store("average-v1",st);
+  const c0=st.avg*st.qty, addC=st.buys.reduce((s,b)=>s+b.p*b.q,0), addQ=st.buys.reduce((s,b)=>s+b.q,0);
+  const Q=st.qty+addQ, C=c0+addC, nAvg=Q?C/Q:0, cur=st.cur;
+  const r0=st.avg?(cur/st.avg-1)*100:0, r1=nAvg?(cur/nAvg-1)*100:0;
+  const be0=cur?(st.avg/cur-1)*100:0, be1=cur?(nAvg/cur-1)*100:0;
+  const diff=st.avg-nAvg;
+  $("hero").innerHTML=`<div class="t">물타기 후 새 평단가</div><div class="v">${won(nAvg)}</div><div class="s">${diff>0?`${won(diff)} 낮아졌어요 (${pct(-diff/st.avg*100)})`:diff<0?`${won(-diff)} 높아졌어요 (불타기)`:"변화 없어요"} · 추가 투입 ${big(addC)}</div>`;
+  $("cmp").innerHTML=[
+    ["평단가",won(st.avg),won(nAvg)],["보유 수량",num(st.qty)+"주",num(Q)+"주"],["투자 원금",big(c0),big(C)],
+    ["평가금액",big(st.qty*cur),big(Q*cur)],
+    ["평가손익",`<span class="${cls(st.qty*cur-c0)}">${big(st.qty*cur-c0)}</span>`,`<span class="${cls(Q*cur-C)}">${big(Q*cur-C)}</span>`],
+    ["수익률",`<span class="${cls(r0)}">${pct(r0)}</span>`,`<span class="${cls(r1)}">${pct(r1)}</span>`],
+    ["본전까지 필요한 상승",be0>0?pct(be0):"이미 수익",be1>0?pct(be1):"이미 수익"]
+  ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join("");
+  // 가격 사다리
+  const pts=[["기존 평단",st.avg,"#ff4d5e"],["새 평단",nAvg,"#19e3b1"],["현재가",cur,"#4d8cff"]].filter(p=>p[1]>0);
+  const mn=Math.min(...pts.map(p=>p[1]))*0.95, mx=Math.max(...pts.map(p=>p[1]))*1.05, pos=v=>(v-mn)/((mx-mn)||1)*100;
+  $("ladder").innerHTML=`<div style="position:absolute;left:0;right:0;top:54px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--down),#888,var(--up))"></div>`+
+    pts.map(([n,v,c],i)=>`<div style="position:absolute;left:${pos(v)}%;top:${i%2?62:0}px;transform:translateX(-50%);text-align:center;font-size:12px;white-space:nowrap">
+      ${i%2?`<div style="width:3px;height:14px;background:${c};margin:0 auto"></div>`:""}<b style="color:${c}">${n}</b><br>${won(v)}${i%2?"":`<div style="width:3px;height:14px;background:${c};margin:2px auto 0"></div>`}</div>`).join("");
+  // 목표 평단
+  const t=st.target;
+  let tr;
+  if(!t) tr="목표 평단가를 넣어주세요";
+  else if(t>=st.avg) tr="지금 평단보다 낮게 넣어주세요";
+  else if(cur>=t) tr=`현재가(${won(cur)})가 목표보다 높아서 현재가로는 ${won(t)}까지 못 내려가요`;
+  else { const n=Math.ceil(st.qty*(st.avg-t)/(t-cur)); tr=`현재가로 <b class="up">${num(n)}주</b> 더 사야 해요<br><span class="hint">필요 금액 ${big(n*cur)} · 총 ${num(st.qty+n)}주</span>`; }
+  $("tRes").innerHTML=tr;
+  // 표
+  $("tbl").innerHTML=[0.25,0.5,1,2,3].map(m=>{ const n=Math.max(1,Math.round(st.qty*m)), a=(c0+n*cur)/(st.qty+n), be=cur?(a/cur-1)*100:0;
+    return `<tr><td>${num(n)}주 <span class="hint">(${m*100}%)</span></td><td>${big(n*cur)}</td><td>${won(a)}</td><td>${be>0?pct(be):"수익"}</td></tr>`; }).join("");
+}
+rowsHTML(); render();
+
+</script>
+</body>
+</html>
