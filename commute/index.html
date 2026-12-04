@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>출퇴근 시간 = 돈</title>
+<style>
+  :root{--bg:#0c1a1f;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--a:#4d8cff;--b:#ff5f9e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,#3a1d5e 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+  h1 span{background:linear-gradient(90deg,#8ab4ff,#ff9bd2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+  h3{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  h3 input{background:none;border:none;border-bottom:1px dashed var(--line);color:#fff;font:inherit;font-weight:900;width:120px;outline:none}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  @media(max-width:600px){.two{grid-template-columns:1fr}}
+  .two .panel{margin-top:0;border-top:4px solid var(--k)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:grid;gap:5px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .inp input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:10px 0}
+  .inp span{color:var(--muted);font-size:13px}
+  .hint{font-size:11px;color:var(--muted)}
+  input[type=range]{width:100%;accent-color:#ff9bd2}
+  .sum{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+  .sum b{display:block;font-size:24px;color:#fff;font-weight:900}
+  .verdict{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 24px 50px -18px var(--c1)}
+  .verdict .t{font-size:14px;opacity:.9}
+  .verdict .v{font-size:clamp(28px,7vw,40px);font-weight:900;letter-spacing:-.02em}
+  .verdict .s{font-size:14px;margin-top:4px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:600px){.facts{grid-template-columns:1fr}}
+  .fact{background:rgba(255,255,255,.06);border-radius:16px;padding:14px;text-align:center}
+  .fact .e{font-size:28px}
+  .fact b{display:block;font-size:20px;font-weight:900}
+  .fact span{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+  th:first-child,td:first-child{text-align:left;color:var(--muted)}
+  th{font-size:13px}
+  .note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚇 출퇴근 시간 <span>= 돈</span></h1>
+  <p class="sub">회사에서 먼 싼 집 vs 가까운 비싼 집, 진짜 이득은?</p>
+
+  <div class="panel grid">
+    <label>내 연봉 (세전)<div class="inp"><input type="number" id="salary" value="4500"><span>만원</span></div><span class="hint" id="hourH"></span></label>
+    <label>한 달 출근일<div class="inp"><input type="number" id="days" value="21"><span>일</span></div></label>
+    <label style="grid-column:1/-1">통근 시간의 가치 <b id="wV" style="color:#fff"></b><input type="range" id="weight" min="20" max="150" step="10" value="70"><span class="hint">100% = 시급만큼. 지하철에서 책 읽으면 낮게, 서서 가면 높게</span></label>
+  </div>
+
+  <div class="two">
+    <div class="panel" style="--k:var(--a)">
+      <h3>🏠 <input id="nA" value="A집 (가까움)"></h3>
+      <label>월 주거비 (월세+관리비, 전세면 이자)<div class="inp"><input type="number" id="hA" value="110"><span>만원</span></div></label>
+      <label>편도 통근 시간<div class="inp"><input type="number" id="tA" value="20"><span>분</span></div></label>
+      <label>월 교통비<div class="inp"><input type="number" id="cA" value="6"><span>만원</span></div></label>
+      <div class="sum">한 달 진짜 비용<b id="sA"></b><span id="dA"></span></div>
+    </div>
+    <div class="panel" style="--k:var(--b)">
+      <h3>🏡 <input id="nB" value="B집 (멀지만 쌈)"></h3>
+      <label>월 주거비 (월세+관리비, 전세면 이자)<div class="inp"><input type="number" id="hB" value="80"><span>만원</span></div></label>
+      <label>편도 통근 시간<div class="inp"><input type="number" id="tB" value="60"><span>분</span></div></label>
+      <label>월 교통비<div class="inp"><input type="number" id="cB" value="9"><span>만원</span></div></label>
+      <div class="sum">한 달 진짜 비용<b id="sB"></b><span id="dB"></span></div>
+    </div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+  <div class="panel"><div class="facts" id="facts"></div></div>
+  <div class="panel">
+    <table><thead><tr><th></th><th id="hdA"></th><th id="hdB"></th></tr></thead><tbody id="tbl"></tbody></table>
+  </div>
+  <p class="note">시급 = 연봉 ÷ (월 209시간 × 12). 통근 시간 비용 = 왕복 시간 × 출근일 × 시급 × 가치(%). 피로도·여가 시간은 사람마다 다르니 가치 슬라이더로 조절하세요.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const IDS=["salary","days","weight","nA","hA","tA","cA","nB","hB","tB","cB"], KEY="commute-v1";
+try{ const s=JSON.parse(localStorage.getItem(KEY)||"{}"); IDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }catch(e){}
+const v=k=>+$(k).value||0;
+function man(x){ x=Math.round(x); const e=Math.floor(x/10000), r=x%10000; return (e?e+"억"+(r?" ":""):"")+(r||!e?r.toLocaleString()+"만":"")+"원"; }
+const won=x=>Math.round(x).toLocaleString()+"원";
+function render(){
+  const o={}; IDS.forEach(k=>o[k]=$(k).value); try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){}
+  const hourly=v("salary")*10000/(209*12), w=v("weight")/100, days=v("days");
+  $("wV").textContent=v("weight")+"%"; $("hourH").textContent=`내 시급 약 ${won(hourly)}`;
+  const calc=s=>{ const hrs=v("t"+s)*2*days/60, time=hrs*hourly*w/10000; return {hrs,time,total:v("h"+s)+v("c"+s)+time}; };
+  const A=calc("A"), B=calc("B"), nA=$("nA").value||"A집", nB=$("nB").value||"B집";
+  $("sA").textContent=man(A.total); $("dA").textContent=`주거 ${man(v("hA"))} + 교통 ${man(v("cA"))} + 시간 ${man(A.time)}`;
+  $("sB").textContent=man(B.total); $("dB").textContent=`주거 ${man(v("hB"))} + 교통 ${man(v("cB"))} + 시간 ${man(B.time)}`;
+  const diff=Math.abs(A.total-B.total), aWin=A.total<B.total, win=aWin?nA:nB;
+  $("verdict").style.setProperty("--c1",aWin?"#2f5bb7":"#c43a7a"); $("verdict").style.setProperty("--c2",aWin?"#4d8cff":"#ff5f9e");
+  $("verdict").innerHTML = diff<1 ? `<div class="t">시간까지 돈으로 치면</div><div class="v">거의 똑같아요 🤝</div>`
+    : `<div class="t">통근 시간까지 돈으로 치면</div><div class="v">${win}이 월 ${man(diff)} 이득</div><div class="s">1년이면 ${man(diff*12)} · 2년 계약이면 ${man(diff*24)}</div>`;
+  const hd=Math.abs(A.hrs-B.hrs)*12, far=A.hrs>B.hrs?nA:nB;
+  $("facts").innerHTML=`
+    <div class="fact"><div class="e">⏱️</div><b>${Math.round(hd)}시간</b><span>${far}이 1년에 더 쓰는 통근 시간</span></div>
+    <div class="fact"><div class="e">📅</div><b>${(hd/24).toFixed(1)}일</b><span>하루 24시간으로 치면</span></div>
+    <div class="fact"><div class="e">🎬</div><b>${Math.round(hd/2)}편</b><span>영화로 치면 (편당 2시간)</span></div>`;
+  $("hdA").textContent=nA; $("hdB").textContent=nB;
+  $("tbl").innerHTML=[["주거비",v("hA"),v("hB")],["교통비",v("cA"),v("cB")],["통근 시간 비용",A.time,B.time],["합계",A.total,B.total]]
+    .map(([n,a,b],i)=>`<tr${i===3?' style="font-weight:900"':""}><td>${n}</td><td>${man(a)}</td><td>${man(b)}</td></tr>`).join("")+
+    `<tr><td>한 달 통근 시간</td><td>${Math.round(A.hrs)}시간</td><td>${Math.round(B.hrs)}시간</td></tr>`;
+}
+IDS.forEach(k=>$(k).addEventListener("input",render));
+render();
+</script>
+</body>
+</html>
