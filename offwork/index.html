@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴근까지 얼마?</title>
+<style>
+  :root{--bg:#0f0d22;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.6);--p:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% -10%,#4a1d5e 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.45;overflow-x:hidden}
+  body::before{content:"";position:fixed;width:540px;height:540px;border-radius:50%;background:#ff9f1c;filter:blur(140px);opacity:.2;top:-240px;right:-180px;z-index:-1}
+  body::after{content:"";position:fixed;width:500px;height:500px;border-radius:50%;background:#6c8cff;filter:blur(140px);opacity:.22;bottom:-220px;left:-180px;z-index:-1}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:900px;margin:0 auto;padding:26px 16px 60px}
+  header{text-align:center}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,#ffb21e,#ff5f9e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .today{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* 메인 카운트다운 */
+  .hero{margin:26px 0 18px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:30px 18px 26px;position:relative;overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .state{display:inline-block;font-size:13px;font-weight:800;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12)}
+  .label{margin-top:14px;font-size:16px;color:var(--muted)}
+  .count{font-size:clamp(54px,15vw,112px);font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05;margin-top:2px;
+    background:linear-gradient(180deg,#fff 30%,#ffd1e3);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .count small{font-size:.38em;letter-spacing:0}
+  .msg{font-size:18px;font-weight:700;margin-top:10px;min-height:28px}
+  .bar{margin:22px auto 0;max-width:620px}
+  .track{height:18px;border-radius:999px;background:rgba(255,255,255,.1);position:relative;overflow:visible}
+  .fill{height:100%;border-radius:999px;width:calc(var(--p)*1%);background:linear-gradient(90deg,#19e3b1,#ffd36e,#ff5f9e);transition:width .8s ease;position:relative}
+  .runner{position:absolute;top:50%;left:calc(var(--p)*1%);transform:translate(-50%,-58%);font-size:30px;transition:left .8s ease;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+  .home{position:absolute;right:-6px;top:50%;transform:translate(50%,-58%);font-size:26px}
+  .bar-lab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px}
+  .bar-lab b{color:#fff}
+
+  /* 돈 */
+  .money{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:600px){.money{grid-template-columns:1fr}}
+  .mcard{border-radius:22px;padding:20px;background:linear-gradient(135deg,#0fa37a,#19c4a0);box-shadow:0 16px 36px -14px #19c4a0;position:relative;overflow:hidden}
+  .mcard.b{background:linear-gradient(135deg,#4d5cff,#8a5cff);box-shadow:0 16px 36px -14px #6c5cff}
+  .mcard::after{content:"₩";position:absolute;right:-10px;bottom:-40px;font-size:150px;font-weight:900;opacity:.12}
+  .mcard .t{font-size:13px;font-weight:700;opacity:.85}
+  .mcard .v{font-size:clamp(30px,7vw,40px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .mcard .s{font-size:12px;opacity:.8}
+
+  /* 카드 */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .card .e{font-size:28px}
+  .card .t{font-size:12px;color:var(--muted);margin-top:6px}
+  .card .v{font-size:26px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .card .s{font-size:12px;color:var(--muted)}
+
+  /* 설정 */
+  details{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 18px}
+  summary{cursor:pointer;font-weight:800;font-size:15px}
+  .form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  @media(max-width:600px){.form{grid-template-columns:1fr 1fr}}
+  .form label{font-size:12px;color:var(--muted);display:grid;gap:5px}
+  .form input{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:#fff;width:100%}
+  .form .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:#fff;grid-column:1/-1}
+  .form .chk input{width:18px;height:18px;accent-color:#ff5f9e}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .party .count{animation:bounce 1s ease-in-out infinite}
+  @keyframes bounce{50%{transform:translateY(-6px)}}
+  .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⏰ 퇴근까지 <span>얼마?</span></h1>
+    <div class="today" id="today"></div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="state" id="state">근무 중</div>
+    <div class="label" id="label">퇴근까지</div>
+    <div class="count" id="count">--:--:--</div>
+    <div class="msg" id="msg"></div>
+    <div class="bar" id="bar">
+      <div class="track"><div class="fill"></div><span class="runner" id="runner">🏃</span><span class="home">🏠</span></div>
+      <div class="bar-lab"><span id="startLab">출근</span><span>오늘 근무 <b id="pct">0%</b> 완료</span><span id="endLab">퇴근</span></div>
+    </div>
+  </section>
+
+  <section class="money">
+    <div class="mcard">
+      <div class="t">💸 오늘 번 돈</div>
+      <div class="v" id="earnToday">0원</div>
+      <div class="s" id="earnRate"></div>
+    </div>
+    <div class="mcard b">
+      <div class="t">💰 이번 달 지금까지 번 돈</div>
+      <div class="v" id="earnMonth">0원</div>
+      <div class="s" id="earnMonthSub"></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><div class="e">💳</div><div class="t">월급날까지</div><div class="v" id="payV">-</div><div class="s" id="payS"></div></div>
+    <div class="card"><div class="e">🛋️</div><div class="t">주말까지</div><div class="v" id="wkV">-</div><div class="s" id="wkS"></div></div>
+    <div class="card"><div class="e">🎌</div><div class="t">다음 빨간 날</div><div class="v" id="holV">-</div><div class="s" id="holS"></div></div>
+    <div class="card"><div class="e">🗓️</div><div class="t">올해 남은 근무일</div><div class="v" id="yrV">-</div><div class="s" id="yrS"></div></div>
+  </section>
+
+  <details id="settings">
+    <summary>⚙️ 내 근무 정보 설정</summary>
+    <div class="form">
+      <label>출근 시간<input type="time" id="sStart"></label>
+      <label>퇴근 시간<input type="time" id="sEnd"></label>
+      <label>월급날 (일)<input type="number" id="sPay" min="1" max="31"></label>
+      <label>점심 시작<input type="time" id="sLunchS"></label>
+      <label>점심 끝<input type="time" id="sLunchE"></label>
+      <label>월급 (세후, 만원)<input type="number" id="sSalary" min="0" step="10" placeholder="예: 300"></label>
+      <label class="chk"><input type="checkbox" id="sHoliday"> 공휴일에 쉬어요</label>
+      <label class="chk"><input type="checkbox" id="sLunchPaid"> 점심시간에도 돈이 올라가게 (재미용)</label>
+    </div>
+    <p class="note">월급날이 주말·공휴일이면 그 전 평일로 앞당겨 계산해요. 번 돈은 "월급 ÷ 이번 달 근무일 수"로 하루치를 잡고, 근무 시간 동안 초 단위로 나눠서 보여줘요. 설정은 이 브라우저에 저장돼요.</p>
+  </details>
+</div>
+
+<script>
+/* ───── 공휴일 (관공서 공휴일 + 대체공휴일) ───── */
+const HOLIDAYS = {
+  "2026-12-25":"크리스마스",
+  "2027-01-01":"신정","2027-02-06":"설날 연휴","2027-02-07":"설날","2027-02-08":"설날 연휴","2027-02-09":"대체공휴일(설날)",
+  "2027-03-01":"삼일절","2027-05-01":"노동절","2027-05-03":"대체공휴일(노동절)","2027-05-05":"어린이날","2027-05-13":"부처님오신날",
+  "2027-06-06":"현충일","2027-07-17":"제헌절","2027-07-19":"대체공휴일(제헌절)","2027-08-15":"광복절","2027-08-16":"대체공휴일(광복절)",
+  "2027-09-14":"추석 연휴","2027-09-15":"추석","2027-09-16":"추석 연휴","2027-10-03":"개천절","2027-10-04":"대체공휴일(개천절)",
+  "2027-10-09":"한글날","2027-10-11":"대체공휴일(한글날)","2027-12-25":"크리스마스","2027-12-27":"대체공휴일(크리스마스)"
+};
+
+/* ───── 설정 ───── */
+const KEY="offwork-v1";
+const DEF={start:"09:00",end:"18:00",lunchS:"12:00",lunchE:"13:00",pay:25,salary:300,holiday:true,lunchPaid:false};
+let cfg={...DEF};
+try{ cfg=Object.assign(cfg, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const $=id=>document.getElementById(id);
+const F={sStart:"start",sEnd:"end",sLunchS:"lunchS",sLunchE:"lunchE",sPay:"pay",sSalary:"salary",sHoliday:"holiday",sLunchPaid:"lunchPaid"};
+for(const [id,k] of Object.entries(F)){
+  const el=$(id);
+  if(el.type==="checkbox") el.checked=cfg[k]; else el.value=cfg[k];
+  el.addEventListener("input",()=>{
+    cfg[k]= el.type==="checkbox" ? el.checked : el.type==="number" ? +el.value : el.value;
+    try{ localStorage.setItem(KEY,JSON.stringify(cfg)); }catch(e){}
+    slowUpdate(); fastUpdate();
+  });
+}
+if(!localStorage.getItem || (()=>{try{return !localStorage.getItem(KEY)}catch(e){return true}})()) $("settings").open=true;
+
+/* ───── 날짜 도구 ───── */
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DOW="일월화수목금토";
+const toMin=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return h*60+(m||0);};
+const at=(d,t)=>{const x=new Date(d);x.setHours(0,0,0,0);x.setMinutes(toMin(t));return x;};
+const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x;};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const isWorkday=d=>{const w=d.getDay(); if(w===0||w===6) return false; if(cfg.holiday && HOLIDAYS[ymd(d)]) return false; return true;};
+const dday=(from,to)=>Math.round((dayStart(to)-dayStart(from))/864e5);
+const won=n=>Math.floor(n).toLocaleString("ko-KR")+"원";
+function hms(ms){
+  ms=Math.max(0,ms); const s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return h>=24 ? `${Math.floor(h/24)}<small>일</small> ${pad(h%24)}:${pad(m)}:${pad(x)}` : `${pad(h)}:${pad(m)}:${pad(x)}`;
+}
+function nextWorkStart(now){
+  for(let i=0;i<40;i++){ const d=addDays(dayStart(now),i); if(isWorkday(d)){ const s=at(d,cfg.start); if(s>now) return s; } }
+  return null;
+}
+
+/* 근무 시간(점심 제외) 안에서 흘러간 초 */
+function workSecs(day, upTo){
+  const s=at(day,cfg.start), e=at(day,cfg.end), ls=at(day,cfg.lunchS), le=at(day,cfg.lunchE);
+  const clip=(a,b)=>Math.max(0,(Math.min(b,upTo)-a)/1000);
+  let total=clip(s,e);
+  if(!cfg.lunchPaid && le>ls) total-=Math.max(0,(Math.min(le,e,upTo)-Math.max(ls,s))/1000) * (upTo>ls?1:0);
+  return Math.max(0,total);
+}
+function fullWorkSecs(day){ return workSecs(day, at(day,cfg.end)); }
+function workdaysInMonth(d){
+  let n=0; const y=d.getFullYear(), m=d.getMonth(), last=new Date(y,m+1,0).getDate();
+  for(let i=1;i<=last;i++) if(isWorkday(new Date(y,m,i))) n++;
+  return n||1;
+}
+
+/* ───── 1초마다: 카운트다운 ───── */
+const MSGS=[[0,"오늘도 출근 성공! 커피부터 한 잔 ☕"],[15,"오전 업무 시동 거는 중 🚗"],[35,"점심 메뉴를 고민할 시간 🍱"],[50,"반 넘었다! 오후도 힘내요 💪"],
+  [65,"오후 3시의 고비… 당 충전 🍫"],[80,"슬슬 마무리 모드 📋"],[90,"가방 싸도 됩니다 🎒"],[97,"엉덩이 들썩들썩 🚀"]];
+let partyShown=false;
+function fastUpdate(){
+  const now=new Date(), today=dayStart(now);
+  $("today").textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${DOW[now.getDay()]}요일 ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const work=isWorkday(today), s=at(today,cfg.start), e=at(today,cfg.end), ls=at(today,cfg.lunchS), le=at(today,cfg.lunchE);
+  let p=0;
+  $("hero").classList.remove("party");
+  $("bar").style.display="";
+  if(work && now<s){
+    $("state").textContent="☀️ 출근 전"; $("label").textContent="출근까지";
+    $("count").innerHTML=hms(s-now); $("msg").textContent="아직 내 시간이에요. 천천히 준비하세요";
+  }else if(work && now<e){
+    p=Math.min(100,(now-s)/(e-s)*100);
+    const lunch = now>=ls && now<le;
+    $("state").textContent= lunch ? "🍱 점심시간" : "💼 근무 중";
+    $("label").textContent="퇴근까지";
+    $("count").innerHTML=hms(e-now);
+    $("msg").textContent= lunch ? `점심 끝까지 ${Math.ceil((le-now)/60000)}분 남았어요` : [...MSGS].reverse().find(x=>p>=x[0])[1];
+    partyShown=false;
+  }else{
+    const nx=nextWorkStart(now);
+    const off = work ? "🎉 퇴근 완료" : (now.getDay()===0||now.getDay()===6) ? "🛋️ 주말" : `🎌 ${HOLIDAYS[ymd(today)]||"휴일"}`;
+    $("state").textContent=off; $("label").textContent="다음 출근까지";
+    $("count").innerHTML= nx ? hms(nx-now) : "-";
+    $("msg").textContent= work ? "오늘도 수고 많았어요! 이제 내 시간 🌙" : "푹 쉬세요. 일 생각 금지 🙅";
+    $("hero").classList.add("party");
+    if(work){ p=100; if(!partyShown && now-e<60000){ confetti(); } partyShown=true; } else $("bar").style.display="none";
+  }
+  document.documentElement.style.setProperty("--p",p.toFixed(2));
+  $("pct").textContent=Math.floor(p)+"%";
+  $("runner").textContent= p>=100 ? "🥳" : (now>=ls&&now<le&&work) ? "🍱" : "🏃";
+  $("startLab").textContent=cfg.start; $("endLab").textContent=cfg.end;
+  earnings(now);
+}
+
+/* ───── 0.1초마다: 번 돈 ───── */
+function earnings(now){
+  const today=dayStart(now), salary=(+cfg.salary||0)*10000;
+  const wd=workdaysInMonth(today), daily=salary/wd;
+  const full=fullWorkSecs(today)||1;
+  const todaySec = isWorkday(today) ? workSecs(today,now) : 0;
+  const earnedToday = daily * Math.min(1,todaySec/full);
+  let doneDays=0; for(let i=1;i<today.getDate();i++) if(isWorkday(new Date(today.getFullYear(),today.getMonth(),i))) doneDays++;
+  const earnedMonth = daily*doneDays + earnedToday;
+  $("earnToday").textContent=won(earnedToday);
+  $("earnRate").textContent = salary ? `1초에 ${(daily/full).toFixed(1)}원 · 1시간에 ${won(daily/full*3600)} · 하루 ${won(daily)}` : "설정에서 월급을 넣어주세요";
+  $("earnMonth").textContent=won(earnedMonth);
+  $("earnMonthSub").textContent = salary ? `이번 달 근무일 ${wd}일 중 ${doneDays + (todaySec>0?1:0)}일째 · ${Math.floor(earnedMonth/salary*100)}%` : "";
+}
+
+/* ───── 1분마다: D-day 카드 ───── */
+function payday(y,m){
+  const last=new Date(y,m+1,0).getDate();
+  let d=new Date(y,m,Math.min(Math.max(1,+cfg.pay||25),last));
+  while(d.getDay()===0||d.getDay()===6||HOLIDAYS[ymd(d)]) d=addDays(d,-1);
+  return d;
+}
+function slowUpdate(){
+  const now=new Date(), today=dayStart(now);
+  // 월급날
+  let pd=payday(today.getFullYear(),today.getMonth());
+  if(pd<today) pd=payday(today.getFullYear(),today.getMonth()+1);
+  const pdd=dday(today,pd);
+  $("payV").textContent= pdd===0 ? "오늘! 🎉" : `D-${pdd}`;
+  $("payS").textContent=`${pd.getMonth()+1}월 ${pd.getDate()}일 (${DOW[pd.getDay()]})`;
+  // 주말 = 이번 주 마지막 근무일 퇴근
+  const w=today.getDay();
+  if(w===0||w===6){ $("wkV").textContent="주말 중 😎"; $("wkS").textContent="월요일은 생각하지 말기"; }
+  else{
+    let last=null; for(let i=0;i<=5-w;i++){ const d=addDays(today,i); if(isWorkday(d)) last=d; }
+    const end = last ? at(last,cfg.end) : null;
+    if(!end || end<now){ $("wkV").textContent="곧 주말 😎"; $("wkS").textContent="이번 주 근무 끝!"; }
+    else{
+      const h=(end-now)/36e5;
+      $("wkV").textContent = h<24 ? `${Math.floor(h)}시간` : `${dday(today,last)}일`;
+      $("wkS").textContent=`${DOW[last.getDay()]}요일 ${cfg.end} 퇴근하면 끝`;
+    }
+  }
+  // 다음 빨간 날 (평일에 걸친 공휴일 우선)
+  const keys=Object.keys(HOLIDAYS).sort().filter(k=>k>ymd(today));
+  const nextWeekday = keys.find(k=>{const d=new Date(k+"T00:00"); return d.getDay()!==0&&d.getDay()!==6;});
+  const hk = nextWeekday || keys[0];
+  if(hk){ const hd=new Date(hk+"T00:00"); $("holV").textContent=`D-${dday(today,hd)}`; $("holS").textContent=`${hd.getMonth()+1}/${hd.getDate()}(${DOW[hd.getDay()]}) ${HOLIDAYS[hk]}`; }
+  else { $("holV").textContent="-"; $("holS").textContent="공휴일 정보 없음"; }
+  // 올해 남은 근무일
+  let left=0; const ye=new Date(today.getFullYear(),11,31);
+  for(let d=addDays(today, now<at(today,cfg.end)&&isWorkday(today)?0:1); d<=ye; d=addDays(d,1)) if(isWorkday(d)) left++;
+  $("yrV").textContent=`${left}일`;
+  $("yrS").textContent=`${today.getFullYear()}년 끝까지 D-${dday(today,ye)}`;
+}
+
+function confetti(){
+  const cs=["#ff5f9e","#ffd36e","#19e3b1","#6c8cff","#ff9f1c","#fff"];
+  for(let i=0;i<80;i++){
+    const p=document.createElement("div"); p.className="confetti";
+    p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length];
+    p.style.animationDuration=(1.8+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.5)+"s";
+    p.style.borderRadius=Math.random()<.5?"50%":"2px";
+    document.body.appendChild(p); setTimeout(()=>p.remove(),4200);
+  }
+}
+
+fastUpdate(); slowUpdate();
+setInterval(fastUpdate,1000);
+setInterval(()=>earnings(new Date()),100);
+setInterval(slowUpdate,60000);
+</script>
+</body>
+</html>
