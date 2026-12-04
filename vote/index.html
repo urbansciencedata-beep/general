@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회식 메뉴 투표</title>
+<style>
+  :root{--bg:#120d1f;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--acc:#ff7a45;--acc2:#ffcf5a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% -10%,#5e2a1d 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5;overflow-x:hidden}
+  body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:#ff7a45;filter:blur(140px);opacity:.22;top:-220px;right:-160px;z-index:-1}
+  body::after{content:"";position:fixed;width:480px;height:480px;border-radius:50%;background:#ffcf5a;filter:blur(140px);opacity:.14;bottom:-220px;left:-160px;z-index:-1}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:620px;margin:0 auto;padding:28px 16px 60px;text-align:center}
+  h1{font-size:32px;font-weight:900;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:left;margin-top:14px}
+  .screen{display:none;margin-top:10px}
+  .screen.show{display:block;animation:in .35s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .lab{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:10px}
+  .btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,.16)}
+  .btn.primary{background:linear-gradient(135deg,var(--acc),#ff4f6d);border:none;font-weight:900}
+  .btn.big{width:100%;padding:16px;font-size:17px;margin-top:16px}
+  input[type=text]{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none;width:100%}
+
+  /* 후보 */
+  .cands{display:flex;flex-wrap:wrap;gap:8px}
+  .cand{display:inline-flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:700;font-size:14px}
+  .cand button{background:rgba(0,0,0,.25);border:none;border-radius:50%;width:20px;height:20px;font-size:11px}
+  .add{display:flex;gap:8px;margin-top:10px}
+  .sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .sug{font-size:13px;padding:6px 12px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--muted)}
+  .sug:hover{color:#fff;border-color:#fff}
+  .opt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+  .opt-row:first-of-type{border-top:none}
+  .opt-row small{display:block;color:var(--muted);font-size:12px}
+  .stepper{display:inline-flex;align-items:center;gap:8px}
+  .stepper button{width:32px;height:32px;border-radius:50%;background:var(--panel);border:1px solid var(--line)}
+  .stepper b{min-width:28px;text-align:center;font-size:16px}
+  .switch{position:relative;width:48px;height:28px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.18);transition:.2s}
+  .switch span::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+  .switch input:checked+span{background:var(--acc)}
+  .switch input:checked+span::after{left:23px}
+
+  /* 넘겨주기 */
+  .pass{text-align:center;padding:40px 20px}
+  .pass .e{font-size:80px;animation:wig 1.6s ease-in-out infinite}
+  @keyframes wig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+  .pass h2{font-size:26px;font-weight:900;margin-top:10px}
+  .pass p{color:var(--muted);margin-top:6px}
+  .counter{display:inline-block;margin-top:14px;font-size:13px;font-weight:800;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px}
+
+  /* 투표 */
+  .ballot-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .ballot-head b{font-size:18px}
+  .mode{display:flex;gap:6px;margin-bottom:12px}
+  .mode button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:800;font-size:14px;color:var(--muted)}
+  .mode button.on.like{background:var(--acc);border-color:var(--acc);color:#fff}
+  .mode button.on.veto{background:#5b5b7a;border-color:#8a8aa8;color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .item{position:relative;padding:18px 12px;border-radius:18px;background:rgba(255,255,255,.06);border:2px solid transparent;font-size:16px;font-weight:800;text-align:center;transition:.15s}
+  .item:hover{background:rgba(255,255,255,.12)}
+  .item .e{display:block;font-size:30px;margin-bottom:4px}
+  .item.liked{border-color:var(--acc);background:rgba(255,122,69,.2)}
+  .item.vetoed{border-color:#8a8aa8;background:rgba(90,90,120,.35);opacity:.8}
+  .item .tag{position:absolute;top:8px;right:10px;font-size:18px}
+  .hint{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+
+  /* 결과 */
+  .drum{text-align:center;padding:50px 0}
+  .drum .n{font-size:110px;font-weight:900;line-height:1;animation:zoom .9s ease both}
+  @keyframes zoom{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+  .drum p{color:var(--muted);margin-top:10px}
+  .winner{text-align:center;border-radius:26px;padding:26px 18px;background:linear-gradient(150deg,var(--acc),#ff4f6d);box-shadow:0 24px 50px -18px var(--acc);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+  .winner .e{font-size:76px;line-height:1}
+  .winner .t{font-size:14px;opacity:.9}
+  .winner .v{font-size:38px;font-weight:900;letter-spacing:-.02em}
+  .rank{display:grid;gap:10px}
+  .r{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;font-size:15px}
+  .r .no{font-weight:900;color:var(--muted);text-align:center}
+  .r .nm{font-weight:800}
+  .r .track{grid-column:2/4;height:14px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:-4px}
+  .r .fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .r .cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .r.first .nm{color:var(--acc2)}
+  .tie{margin-top:10px;text-align:center}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .btn.map{background:#03c75a;border:none;font-weight:800;color:#fff;text-decoration:none}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🍻 회식 메뉴 <span>투표</span></h1>
+  <p class="sub">휴대폰 하나로 돌려가며 비밀투표!</p>
+
+  <!-- 1. 준비 -->
+  <section class="screen show" id="sSetup">
+    <div class="panel">
+      <div class="lab">후보 메뉴 (2~12개)</div>
+      <div class="cands" id="cands"></div>
+      <form class="add" id="addForm">
+        <input type="text" id="addIn" maxlength="12" placeholder="메뉴 직접 추가" autocomplete="off">
+        <button class="btn">추가</button>
+      </form>
+      <div class="sugs" id="sugs"></div>
+    </div>
+    <div class="panel">
+      <div class="opt-row"><div>투표할 사람 수<small>모두 투표하면 자동으로 결과가 열려요</small></div>
+        <div class="stepper"><button type="button" id="pMinus">−</button><b id="pN">5</b><button type="button" id="pPlus">＋</button></div></div>
+      <div class="opt-row"><div>1인당 찜할 수 있는 메뉴<small>먹고 싶은 메뉴 표</small></div>
+        <div class="stepper"><button type="button" id="lMinus">−</button><b id="lN">2</b><button type="button" id="lPlus">＋</button></div></div>
+      <div class="opt-row"><div>❌ 비추 1개 허용<small>"이건 절대 못 먹어" 표. 비추가 많으면 순위가 내려가요</small></div>
+        <label class="switch"><input type="checkbox" id="vetoOn" checked><span></span></label></div>
+    </div>
+    <button class="btn primary big" id="startBtn">투표 시작하기 🗳️</button>
+  </section>
+
+  <!-- 2. 넘겨주기 -->
+  <section class="screen" id="sPass">
+    <div class="panel pass">
+      <div class="e">📱</div>
+      <h2 id="passTitle">1번째 분 차례예요</h2>
+      <p>다른 사람이 못 보게 화면을 가리고 투표하세요</p>
+      <div class="counter" id="passCount"></div>
+      <button class="btn primary big" id="voteGo">투표하기 👀</button>
+      <button class="btn" id="endEarly" style="margin-top:10px;width:100%">지금까지 투표로 결과 보기</button>
+    </div>
+  </section>
+
+  <!-- 3. 투표 -->
+  <section class="screen" id="sVote">
+    <div class="panel">
+      <div class="ballot-head"><b id="ballotTitle">1번째 투표</b><span class="sub" id="ballotLeft"></span></div>
+      <div class="mode" id="modeBox">
+        <button class="like on" data-m="like">😋 먹고 싶어요</button>
+        <button class="veto" data-m="veto">❌ 이건 싫어요</button>
+      </div>
+      <div class="grid" id="ballot"></div>
+      <p class="hint" id="hint"></p>
+      <button class="btn primary big" id="submitBtn">투표 완료 ✅</button>
+    </div>
+  </section>
+
+  <!-- 4. 결과 -->
+  <section class="screen" id="sResult">
+    <div id="drum" class="drum"></div>
+    <div id="resBox" style="display:none">
+      <div class="winner" id="winner"></div>
+      <div class="panel"><div class="lab">전체 순위</div><div class="rank" id="rank"></div></div>
+      <div class="tie" id="tie"></div>
+      <div class="actions">
+        <a class="btn map" id="mapBtn" target="_blank" rel="noopener">📍 근처 맛집 찾기</a>
+        <button class="btn" id="copyBtn">📋 결과 공유</button>
+        <button class="btn" id="againBtn">🔄 같은 후보로 다시</button>
+        <button class="btn" id="newBtn">✏️ 새 투표</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const EMOJI={"삼겹살":"🥓","소고기":"🥩","치킨":"🍗","회":"🐟","곱창":"🔥","막창":"🔥","족발":"🐷","보쌈":"🥬","중식":"🥟","양꼬치":"🍢","이자카야":"🏮","피자":"🍕","파스타":"🍝","샤브샤브":"🍲","닭갈비":"🌶️","조개구이":"🦪","장어":"🐍","갈비":"🍖","해산물":"🦐","오마카세":"🍣","초밥":"🍣","포차":"🍻","와인바":"🍷","수제맥주":"🍺","마라탕":"🌶️","감자탕":"🥘","돼지갈비":"🍖","곱도리탕":"🍲","전골":"🍲","쌀국수":"🍜"};
+const SUGS=["삼겹살","소고기","치킨","회","곱창","족발","중식","양꼬치","이자카야","샤브샤브","닭갈비","조개구이","갈비","피자","수제맥주","오마카세","감자탕","와인바"];
+const emo=m=>EMOJI[m]||"🍽️";
+const KEY="vote-setup-v1";
+let cfg={cands:["삼겹살","소고기","회","곱창","이자카야","중식"],people:5,likes:2,veto:true};
+try{ cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(cfg)); }catch(e){} };
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("show")); $(id).classList.add("show"); window.scrollTo({top:0}); }
+
+/* ───── 준비 ───── */
+function renderSetup(){
+  $("cands").innerHTML=cfg.cands.map((c,i)=>`<span class="cand">${emo(c)} ${esc(c)}<button data-i="${i}">✕</button></span>`).join("");
+  $("sugs").innerHTML=SUGS.filter(s=>!cfg.cands.includes(s)).map(s=>`<button class="sug" data-s="${s}">＋ ${emo(s)} ${s}</button>`).join("");
+  cfg.likes=Math.max(1,Math.min(cfg.likes,Math.max(1,cfg.cands.length-1)));
+  $("pN").textContent=cfg.people; $("lN").textContent=cfg.likes; $("vetoOn").checked=cfg.veto;
+  save();
+}
+$("cands").onclick=e=>{ if(e.target.dataset.i!==undefined){ cfg.cands.splice(+e.target.dataset.i,1); renderSetup(); } };
+$("sugs").onclick=e=>{ const b=e.target.closest(".sug"); if(b&&cfg.cands.length<12){ cfg.cands.push(b.dataset.s); renderSetup(); } };
+$("addForm").onsubmit=e=>{ e.preventDefault(); const v=$("addIn").value.trim(); if(v&&!cfg.cands.includes(v)&&cfg.cands.length<12){ cfg.cands.push(v); } $("addIn").value=""; renderSetup(); };
+$("pMinus").onclick=()=>{ cfg.people=Math.max(2,cfg.people-1); renderSetup(); };
+$("pPlus").onclick=()=>{ cfg.people=Math.min(50,cfg.people+1); renderSetup(); };
+$("lMinus").onclick=()=>{ cfg.likes--; renderSetup(); };
+$("lPlus").onclick=()=>{ cfg.likes++; renderSetup(); };
+$("vetoOn").onchange=()=>{ cfg.veto=$("vetoOn").checked; save(); };
+
+/* ───── 투표 진행 ───── */
+let votes=[], cur=null, mode="like";
+$("startBtn").onclick=()=>{
+  if(cfg.cands.length<2) return toast("후보를 2개 이상 넣어주세요");
+  votes=[]; toPass();
+};
+function toPass(){
+  const n=votes.length+1;
+  $("passTitle").textContent=`${n}번째 분 차례예요`;
+  $("passCount").textContent=`투표 ${votes.length} / ${cfg.people}명 완료`;
+  $("endEarly").style.display= votes.length>=1 ? "" : "none";
+  show("sPass");
+}
+$("voteGo").onclick=()=>{
+  cur={like:new Set(),veto:null}; mode="like";
+  $("ballotTitle").textContent=`${votes.length+1}번째 투표`;
+  $("modeBox").style.display=cfg.veto?"flex":"none";
+  setMode("like"); renderBallot(); show("sVote");
+};
+$("endEarly").onclick=()=>{ if(votes.length) reveal(); };
+function setMode(m){ mode=m; [...$("modeBox").children].forEach(b=>b.classList.toggle("on",b.dataset.m===m)); updateHint(); }
+$("modeBox").onclick=e=>{ const b=e.target.closest("button"); if(b) setMode(b.dataset.m); };
+function renderBallot(){
+  $("ballot").innerHTML=cfg.cands.map((c,i)=>{
+    const l=cur.like.has(i), v=cur.veto===i;
+    return `<button class="item ${l?"liked":""} ${v?"vetoed":""}" data-i="${i}"><span class="e">${emo(c)}</span>${esc(c)}${l?'<span class="tag">😋</span>':v?'<span class="tag">❌</span>':""}</button>`;
+  }).join("");
+  updateHint();
+}
+function updateHint(){
+  if(!cur) return;
+  $("ballotLeft").textContent=`찜 ${cur.like.size}/${cfg.likes}${cfg.veto?` · 비추 ${cur.veto===null?0:1}/1`:""}`;
+  $("hint").textContent= mode==="like" ? `먹고 싶은 메뉴를 최대 ${cfg.likes}개 고르세요` : "도저히 못 먹겠는 메뉴 1개를 고르세요 (선택 안 해도 돼요)";
+}
+$("ballot").onclick=e=>{
+  const b=e.target.closest(".item"); if(!b) return; const i=+b.dataset.i;
+  if(mode==="like"){
+    if(cur.like.has(i)) cur.like.delete(i);
+    else{ if(cur.like.size>=cfg.likes){ if(cfg.likes===1){ cur.like.clear(); } else return toast(`최대 ${cfg.likes}개까지 고를 수 있어요`); }
+      cur.like.add(i); if(cur.veto===i) cur.veto=null; }
+  }else{
+    cur.veto = cur.veto===i ? null : i; cur.like.delete(i);
+  }
+  renderBallot();
+};
+$("submitBtn").onclick=()=>{
+  if(!cur.like.size) return toast("먹고 싶은 메뉴를 1개 이상 골라주세요");
+  votes.push({like:[...cur.like],veto:cur.veto}); cur=null;
+  if(navigator.vibrate) navigator.vibrate(40);
+  if(votes.length>=cfg.people) reveal(); else { toast("투표 완료! 다음 분께 넘겨주세요"); toPass(); }
+};
+
+/* ───── 결과 공개 ───── */
+let ranking=[];
+function tally(){
+  return cfg.cands.map((c,i)=>{
+    const like=votes.filter(v=>v.like.includes(i)).length, veto=votes.filter(v=>v.veto===i).length;
+    return {c,i,like,veto,score:like-veto*0.5};
+  }).sort((a,b)=>b.score-a.score||b.like-a.like||a.veto-b.veto);
+}
+function reveal(){
+  show("sResult"); $("resBox").style.display="none"; $("drum").style.display="";
+  ranking=tally();
+  let n=3;
+  const step=()=>{
+    if(n>0){ $("drum").innerHTML=`<div class="n">${n}</div><p>두구두구두구… 🥁</p>`; beep(500+n*60); n--; setTimeout(step,900); }
+    else{ $("drum").style.display="none"; showResult(); }
+  };
+  step();
+}
+function showResult(){
+  const top=ranking[0], ties=ranking.filter(r=>r.score===top.score&&r.like===top.like);
+  $("resBox").style.display="";
+  if(ties.length>1){
+    $("winner").innerHTML=`<div class="e">🤝</div><div class="t">${votes.length}명 투표 결과</div><div class="v">동점!</div><div class="t">${ties.map(t=>emo(t.c)+" "+esc(t.c)).join(" vs ")}</div>`;
+    $("tie").innerHTML=`<button class="btn primary" id="tieBtn">🎲 랜덤으로 결판내기</button>`;
+    $("tieBtn").onclick=()=>tieBreak(ties);
+    setMap(null);
+  }else{
+    winnerCard(top); $("tie").innerHTML="";
+  }
+  const max=Math.max(1,...ranking.map(r=>r.like));
+  $("rank").innerHTML=ranking.map((r,k)=>`<div class="r ${k===0&&ties.length===1?"first":""}"><span class="no">${k+1}</span><span class="nm">${emo(r.c)} ${esc(r.c)}</span>
+    <span class="cnt">😋 ${r.like}표${cfg.veto&&r.veto?` · ❌ ${r.veto}`:""}</span><div class="track"><div class="fill" data-w="${r.like/max*100}"></div></div></div>`).join("");
+  setTimeout(()=>document.querySelectorAll(".r .fill").forEach(f=>f.style.width=f.dataset.w+"%"),80);
+}
+function winnerCard(w){
+  $("winner").innerHTML=`<div class="e">${emo(w.c)}</div><div class="t">${votes.length}명이 고른 오늘의 회식 메뉴는</div><div class="v">${esc(w.c)}!</div><div class="t">😋 ${w.like}표${cfg.veto?` · ❌ ${w.veto}표`:""}</div>`;
+  setMap(w.c); confetti(); beep(880,.25);
+}
+function tieBreak(ties){
+  $("tie").innerHTML=""; let k=0, t=0; const total=18+Math.floor(Math.random()*ties.length);
+  const spin=()=>{
+    const w=ties[k%ties.length];
+    $("winner").innerHTML=`<div class="e">${emo(w.c)}</div><div class="t">결판 중…</div><div class="v">${esc(w.c)}</div>`;
+    beep(700,.04); k++; t++;
+    if(t<total) setTimeout(spin,60+t*t*0.9); else { winnerCard(w); $("winner").querySelector(".t").textContent="동점 끝에 결정된 오늘의 회식 메뉴는"; }
+  };
+  spin();
+}
+function setMap(menu){
+  const a=$("mapBtn");
+  if(menu){ a.style.display=""; a.href=`https://map.naver.com/p/search/${encodeURIComponent(menu+" 맛집")}`; a.textContent=`📍 근처 ${menu} 찾기`; }
+  else a.style.display="none";
+}
+$("copyBtn").onclick=async()=>{
+  const txt=`🍻 회식 메뉴 투표 결과 (${votes.length}명)\n`+ranking.map((r,k)=>`${k+1}. ${r.c} - ${r.like}표${cfg.veto&&r.veto?` (비추 ${r.veto})`:""}`).join("\n");
+  try{ await navigator.clipboard.writeText(txt); }catch(e){ const x=document.createElement("textarea"); x.value=txt; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); }
+  toast("복사했어요 · 단톡방에 공유하세요");
+};
+$("againBtn").onclick=()=>{ votes=[]; toPass(); };
+$("newBtn").onclick=()=>{ votes=[]; show("sSetup"); renderSetup(); };
+
+/* ───── 효과 ───── */
+let ac;
+function beep(f,d=.12){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=f; o.type="triangle"; g.gain.value=.06; o.connect(g); g.connect(ac.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d); o.stop(ac.currentTime+d+.02); }catch(e){} }
+function confetti(){
+  const cs=["#ff7a45","#ffcf5a","#ff4f6d","#19e3b1","#6c8cff","#fff"];
+  for(let i=0;i<90;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length];
+    p.style.animationDuration=(1.6+Math.random()*1.8)+"s"; p.style.animationDelay=(Math.random()*.5)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px";
+    document.body.appendChild(p); setTimeout(()=>p.remove(),4200); }
+}
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1600); }
+renderSetup();
+</script>
+</body>
+</html>
