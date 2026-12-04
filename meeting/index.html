@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회의록 메모</title>
+<style>
+  :root{--bg:#0f0d22;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.6);
+    --note:#6c8cff;--dec:#ff5f9e;--todo:#19b98a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 80% 0%,#1d2f5e 0%,var(--bg) 55%) fixed;min-height:100vh;line-height:1.5}
+  body::before{content:"";position:fixed;width:500px;height:500px;border-radius:50%;background:#19b98a;filter:blur(130px);opacity:.16;top:-200px;left:-160px;z-index:-1}
+  body::after{content:"";position:fixed;width:460px;height:460px;border-radius:50%;background:#ff5f9e;filter:blur(130px);opacity:.18;bottom:-200px;right:-160px;z-index:-1}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  input,select,textarea{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:#fff;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:rgba(255,255,255,.45)}
+  select option{color:#000}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 16px 60px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,#19e3b1,#6c8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:14px;transition:.15s;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,.16)}
+  .btn.primary{background:linear-gradient(135deg,#19b98a,#2bb5e4);border:none;font-weight:700}
+  .btn.danger{color:#ff8a9a}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+  /* 회의 정보 */
+  .meta{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+  .meta input#mTitle{font-size:18px;font-weight:800;grid-column:1/-1}
+  @media(max-width:560px){.meta{grid-template-columns:1fr 1fr}}
+  .meta label{font-size:12px;color:var(--muted);display:grid;gap:4px}
+
+  /* 녹음 */
+  .rec{display:flex;align-items:center;gap:16px;margin:18px 0 14px}
+  .mic{width:74px;height:74px;flex:none;border-radius:50%;border:none;font-size:30px;
+    background:linear-gradient(135deg,#ff5f9e,#ff9f1c);box-shadow:0 10px 30px -8px #ff5f9e;transition:.2s}
+  .mic:hover{transform:scale(1.05)}
+  .mic.on{background:#e0475b;animation:ring 1.4s infinite}
+  @keyframes ring{0%{box-shadow:0 0 0 0 rgba(224,71,91,.6)}100%{box-shadow:0 0 0 22px rgba(224,71,91,0)}}
+  .rec-info b{font-size:16px}
+  .rec-info p{font-size:13px;color:var(--muted)}
+  .live{min-height:24px;font-size:14px;color:#ffd36e;font-style:italic;margin-bottom:10px}
+  .timer{font-variant-numeric:tabular-nums}
+
+  /* 직접 입력 */
+  .add{display:flex;gap:8px}
+  .add input{flex:1;min-width:0}
+  .types{display:flex;gap:6px;margin:10px 0 4px}
+  .type-btn{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+  .type-btn.on[data-t=note]{background:var(--note);border-color:var(--note);color:#fff}
+  .type-btn.on[data-t=decision]{background:var(--dec);border-color:var(--dec);color:#fff}
+  .type-btn.on[data-t=todo]{background:var(--todo);border-color:var(--todo);color:#fff}
+
+  /* 기록 줄 */
+  .lines{margin-top:14px;display:flex;flex-direction:column;gap:6px;max-height:560px;overflow-y:auto;padding-right:4px}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
+  .ln{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:start;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.04);animation:in .25s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ln:hover{background:rgba(255,255,255,.08)}
+  .ln .tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:3px}
+  .badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:none;color:#fff;margin-top:1px}
+  .badge.note{background:var(--note)} .badge.decision{background:var(--dec)} .badge.todo{background:var(--todo)}
+  .ln .tx{font-size:15px;outline:none;border-radius:6px;padding:1px 4px;word-break:break-word}
+  .ln .tx:focus{background:rgba(255,255,255,.1)}
+  .ln .x{background:none;border:none;color:var(--muted);font-size:16px;opacity:0}
+  .ln:hover .x{opacity:1}
+  @media(hover:none){.ln .x{opacity:.6}}
+
+  /* 요약 */
+  .sum h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .sum h3 .dot{width:10px;height:10px;border-radius:50%}
+  .sum ul{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+  .sum li{font-size:14px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start}
+  .sum li input{margin-top:4px;accent-color:var(--todo);width:16px;height:16px;flex:none;padding:0}
+  .sum li.done span{text-decoration:line-through;opacity:.5}
+  .sum .none{font-size:13px;color:var(--muted);background:none;padding:0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+  .stat{background:rgba(255,255,255,.05);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:22px;font-weight:900}
+  .stat span{font-size:11px;color:var(--muted)}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .list{margin-top:18px}
+  .list h3{font-size:15px;margin-bottom:10px}
+  .mt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:6px;cursor:pointer;border:1px solid transparent}
+  .mt:hover{background:rgba(255,255,255,.09)}
+  .mt.cur{border-color:rgba(255,255,255,.5)}
+  .mt b{font-size:14px;display:block}
+  .mt span{font-size:12px;color:var(--muted)}
+  .warn{font-size:12px;color:#ffd36e;margin-top:6px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📝 회의록 <span>메모</span></h1>
+    <div class="row">
+      <button class="btn primary" id="newBtn">＋ 새 회의</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 왼쪽: 기록 -->
+    <section class="panel">
+      <div class="meta">
+        <input id="mTitle" placeholder="회의 제목 (예: 주간 업무 회의)" maxlength="60">
+        <label>날짜<input type="date" id="mDate"></label>
+        <label>시간<input type="time" id="mTime"></label>
+        <label style="grid-column:1/-1">참석자<input id="mPeople" placeholder="쉼표로 구분 (예: 김팀장, 이대리, 나)"></label>
+      </div>
+
+      <div class="rec">
+        <button class="mic" id="micBtn" title="음성 받아쓰기">🎙️</button>
+        <div class="rec-info">
+          <b id="recState">눌러서 받아쓰기 시작</b>
+          <p id="recSub">말하면 한 문장씩 자동으로 적혀요</p>
+        </div>
+      </div>
+      <div class="live" id="live"></div>
+
+      <div class="types" id="types">
+        <button class="type-btn on" data-t="auto">자동 분류</button>
+        <button class="type-btn" data-t="note">메모</button>
+        <button class="type-btn" data-t="decision">결정</button>
+        <button class="type-btn" data-t="todo">할 일</button>
+      </div>
+      <form class="add" id="addForm">
+        <input id="addText" placeholder="직접 입력하고 Enter" maxlength="300" autocomplete="off">
+        <button class="btn primary">추가</button>
+      </form>
+
+      <div class="lines" id="lines"></div>
+    </section>
+
+    <!-- 오른쪽: 요약 -->
+    <aside>
+      <div class="panel sum">
+        <div class="stats">
+          <div class="stat"><b id="cNote">0</b><span>메모</span></div>
+          <div class="stat"><b id="cDec">0</b><span>결정</span></div>
+          <div class="stat"><b id="cTodo">0</b><span>할 일</span></div>
+        </div>
+        <h3><span class="dot" style="background:var(--dec)"></span>결정 사항</h3>
+        <ul id="decList"></ul>
+        <h3><span class="dot" style="background:var(--todo)"></span>할 일</h3>
+        <ul id="todoList"></ul>
+        <div class="tools">
+          <button class="btn" id="copyBtn">📋 회의록 복사</button>
+          <button class="btn" id="dlBtn">⬇ 텍스트 저장</button>
+          <button class="btn" id="speakBtn">🔊 요약 듣기</button>
+          <button class="btn danger" id="delBtn">🗑 이 회의 삭제</button>
+        </div>
+      </div>
+
+      <div class="panel list">
+        <h3>📚 지난 회의</h3>
+        <div id="meetList"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = "meeting-notes-v1";
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TYPE_NAME = {note:"메모", decision:"결정", todo:"할 일"};
+const ORDER = ["note","decision","todo"];
+
+/* ───── 저장 ───── */
+let db = {meetings:[], cur:null};
+try{ db = Object.assign(db, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast("저장이 안 돼요. 텍스트로 저장해 두세요."); } };
+const cur = ()=> db.meetings.find(m=>m.id===db.cur);
+
+function newMeeting(){
+  const d = new Date();
+  const m = {id:Date.now(), title:"", date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
+    time:`${pad(d.getHours())}:${pad(d.getMinutes())}`, people:"", lines:[]};
+  db.meetings.unshift(m); db.cur = m.id; save(); renderAll();
+  setTimeout(()=>$("mTitle").focus(), 50);
+}
+if(!db.meetings.length || !cur()) { if(db.meetings.length) db.cur = db.meetings[0].id; else newMeeting(); }
+
+/* ───── 자동 분류 ───── */
+function classify(text){
+  const t = text.replace(/\s+/g," ");
+  if(/(결정|확정|하기로\s?(했|함|합)|합의|정했|정하자|채택|승인|가기로|진행하기로)/.test(t)) return "decision";
+  if(/(까지|해야|해 ?주세요|해 ?줘|부탁|담당|하겠습니다|할게요|할 일|할일|챙기|준비해|공유해|보내|제출|확인해|todo|TODO)/.test(t)) return "todo";
+  return "note";
+}
+let addType = "auto";
+$("types").onclick = e => {
+  const b = e.target.closest(".type-btn"); if(!b) return;
+  addType = b.dataset.t;
+  [...$("types").children].forEach(x=>x.classList.toggle("on", x===b));
+};
+
+function addLine(text, type){
+  const m = cur(); text = text.trim(); if(!m || !text) return;
+  const d = new Date();
+  const t = (type && type!=="auto") ? type : classify(text);
+  m.lines.push({id:Date.now()+Math.random(), tm:`${pad(d.getHours())}:${pad(d.getMinutes())}`, text, type:t, done:false});
+  save(); renderLines(); renderSummary(); renderList();
+  const box=$("lines"); box.scrollTop = box.scrollHeight;
+}
+$("addForm").onsubmit = e => { e.preventDefault(); addLine($("addText").value, addType); $("addText").value=""; };
+
+/* ───── 회의 정보 입력 ───── */
+["mTitle","mDate","mTime","mPeople"].forEach(id=>{
+  $(id).addEventListener("input", ()=>{
+    const m=cur(); if(!m) return;
+    m.title=$("mTitle").value; m.date=$("mDate").value; m.time=$("mTime").value; m.people=$("mPeople").value;
+    save(); renderList();
+  });
+});
+
+/* ───── 그리기 ───── */
+function renderMeta(){
+  const m=cur(); $("mTitle").value=m.title; $("mDate").value=m.date; $("mTime").value=m.time; $("mPeople").value=m.people;
+}
+function renderLines(){
+  const m=cur();
+  $("lines").innerHTML = m.lines.length ? m.lines.map(l=>`
+    <div class="ln" data-id="${l.id}">
+      <span class="tm">${l.tm}</span>
+      <button class="badge ${l.type}" data-act="type" title="눌러서 종류 바꾸기">${TYPE_NAME[l.type]}</button>
+      <div class="tx" contenteditable="true" spellcheck="false" data-act="edit">${esc(l.text)}</div>
+      <button class="x" data-act="del" title="삭제">×</button>
+    </div>`).join("")
+    : `<div class="empty">🎙️ 마이크를 누르고 말하거나, 위 칸에 직접 입력하세요.<br>“~하기로 했다”는 <b style="color:var(--dec)">결정</b>, “~까지 해주세요”는 <b style="color:var(--todo)">할 일</b>로 자동 분류돼요.<br>배지를 누르면 종류를 바꿀 수 있어요.</div>`;
+}
+function renderSummary(){
+  const m=cur(), dec=m.lines.filter(l=>l.type==="decision"), todo=m.lines.filter(l=>l.type==="todo");
+  $("cNote").textContent = m.lines.filter(l=>l.type==="note").length;
+  $("cDec").textContent = dec.length; $("cTodo").textContent = todo.length;
+  $("decList").innerHTML = dec.length ? dec.map(l=>`<li><span>✔ ${esc(l.text)}</span></li>`).join("") : `<li class="none">아직 없어요</li>`;
+  $("todoList").innerHTML = todo.length ? todo.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" data-id="${l.id}" ${l.done?"checked":""}><span>${esc(l.text)}</span></li>`).join("") : `<li class="none">아직 없어요</li>`;
+}
+function renderList(){
+  $("meetList").innerHTML = db.meetings.map(m=>{
+    const todo=m.lines.filter(l=>l.type==="todo"), left=todo.filter(l=>!l.done).length;
+    return `<div class="mt ${m.id===db.cur?"cur":""}" data-id="${m.id}">
+      <div><b>${esc(m.title||"제목 없는 회의")}</b><span>${m.date} ${m.time} · ${m.lines.length}줄</span></div>
+      ${todo.length?`<span>${left?`할 일 ${left}개 남음`:"✅ 완료"}</span>`:""}</div>`;
+  }).join("");
+}
+function renderAll(){ renderMeta(); renderLines(); renderSummary(); renderList(); }
+
+/* 줄 수정·삭제·종류 변경 */
+$("lines").addEventListener("click", e=>{
+  const ln=e.target.closest(".ln"); if(!ln) return;
+  const m=cur(), l=m.lines.find(x=>String(x.id)===ln.dataset.id); if(!l) return;
+  const act=e.target.dataset.act;
+  if(act==="type"){ l.type = ORDER[(ORDER.indexOf(l.type)+1)%3]; save(); renderLines(); renderSummary(); renderList(); }
+  if(act==="del"){ m.lines = m.lines.filter(x=>x!==l); save(); renderLines(); renderSummary(); renderList(); }
+});
+$("lines").addEventListener("focusout", e=>{
+  if(e.target.dataset.act!=="edit") return;
+  const ln=e.target.closest(".ln"), m=cur(), l=m.lines.find(x=>String(x.id)===ln.dataset.id); if(!l) return;
+  const v=e.target.textContent.trim();
+  if(!v){ m.lines=m.lines.filter(x=>x!==l); renderLines(); } else l.text=v;
+  save(); renderSummary();
+});
+$("lines").addEventListener("keydown", e=>{ if(e.target.dataset.act==="edit" && e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
+$("todoList").addEventListener("change", e=>{
+  const l=cur().lines.find(x=>String(x.id)===e.target.dataset.id); if(!l) return;
+  l.done=e.target.checked; save(); renderSummary(); renderList();
+});
+$("meetList").onclick = e=>{ const t=e.target.closest(".mt"); if(!t) return; stopRec(); db.cur=+t.dataset.id; save(); renderAll(); window.scrollTo({top:0,behavior:"smooth"}); };
+$("newBtn").onclick = ()=>{ stopRec(); newMeeting(); };
+$("delBtn").onclick = ()=>{
+  const m=cur(); if(!m) return;
+  if(m.lines.length && !confirm(`"${m.title||"제목 없는 회의"}" 회의록을 삭제할까요?`)) return;
+  stopRec(); db.meetings=db.meetings.filter(x=>x!==m);
+  if(db.meetings.length){ db.cur=db.meetings[0].id; save(); renderAll(); } else newMeeting();
+  toast("삭제했어요");
+};
+
+/* ───── 음성 받아쓰기 ───── */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, recording=false, recStart=0, recTimer=null;
+if(!SR){
+  $("micBtn").style.opacity=.4;
+  $("recState").textContent="이 브라우저는 받아쓰기를 지원하지 않아요";
+  $("recSub").innerHTML="Chrome(PC·안드로이드)이나 Safari에서 열어주세요. 카카오톡 안에서 열었다면 오른쪽 위 메뉴 → '다른 브라우저로 열기'.";
+}
+function startRec(){
+  if(!SR) return toast("Chrome에서 열어야 받아쓰기가 돼요");
+  rec = new SR(); rec.lang="ko-KR"; rec.continuous=true; rec.interimResults=true;
+  rec.onresult = e=>{
+    let interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
+      if(r.isFinal) addLine(r[0].transcript, addType); else interim += r[0].transcript;
+    }
+    $("live").textContent = interim ? "🗣 " + interim : "";
+  };
+  rec.onerror = e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ toast("마이크 권한을 허용해 주세요"); stopRec(); }
+  };
+  rec.onend = ()=>{ if(recording){ try{ rec.start(); }catch(err){} } }; // 조용하면 끊겨서 자동 재시작
+  try{ rec.start(); }catch(err){ return; }
+  recording=true; recStart=Date.now();
+  $("micBtn").classList.add("on"); $("micBtn").textContent="⏹";
+  $("recSub").textContent="한 문장 끝날 때마다 아래에 적혀요 · 다시 누르면 멈춰요";
+  recTimer=setInterval(()=>{ const s=Math.floor((Date.now()-recStart)/1000); $("recState").innerHTML=`🔴 받아쓰는 중 <span class="timer">${pad(s/60|0)}:${pad(s%60)}</span>`; },500);
+}
+function stopRec(){
+  if(!recording) return;
+  recording=false; try{ rec.stop(); }catch(e){}
+  clearInterval(recTimer); $("live").textContent="";
+  $("micBtn").classList.remove("on"); $("micBtn").textContent="🎙️";
+  $("recState").textContent="눌러서 받아쓰기 시작"; $("recSub").textContent="말하면 한 문장씩 자동으로 적혀요";
+}
+$("micBtn").onclick = ()=> recording ? stopRec() : startRec();
+
+/* ───── 내보내기 ───── */
+function asText(){
+  const m=cur(), by=t=>m.lines.filter(l=>l.type===t);
+  let s = `■ ${m.title||"회의록"}\n일시: ${m.date} ${m.time}\n`;
+  if(m.people) s += `참석: ${m.people}\n`;
+  s += `\n[결정 사항]\n` + (by("decision").map(l=>`- ${l.text}`).join("\n")||"- 없음");
+  s += `\n\n[할 일]\n` + (by("todo").map(l=>`${l.done?"[x]":"[ ]"} ${l.text}`).join("\n")||"- 없음");
+  s += `\n\n[회의 내용]\n` + (m.lines.map(l=>`${l.tm} (${TYPE_NAME[l.type]}) ${l.text}`).join("\n")||"- 없음");
+  return s;
+}
+$("copyBtn").onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(asText()); toast("복사했어요 · 메신저에 붙여넣기 하세요"); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=asText(); document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("복사했어요"); }
+};
+$("dlBtn").onclick = ()=>{
+  const m=cur(), a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([asText()],{type:"text/plain;charset=utf-8"}));
+  a.download=`회의록_${m.date}_${(m.title||"회의").replace(/[\\/:*?"<>|]/g,"")}.txt`; a.click();
+};
+
+/* ───── 요약 듣기 ───── */
+$("speakBtn").onclick = ()=>{
+  const s=window.speechSynthesis; if(!s) return toast("음성 읽기를 지원하지 않는 브라우저예요");
+  if(s.speaking){ s.cancel(); return; }
+  stopRec();
+  const m=cur(), dec=m.lines.filter(l=>l.type==="decision"), todo=m.lines.filter(l=>l.type==="todo"&&!l.done);
+  const txt = `${m.title||"회의"} 요약입니다. ` +
+    (dec.length ? `결정 사항은 ${dec.length}개입니다. ` + dec.map((l,i)=>`${i+1}, ${l.text}.`).join(" ") : "결정 사항은 없습니다. ") +
+    (todo.length ? ` 남은 할 일은 ${todo.length}개입니다. ` + todo.map((l,i)=>`${i+1}, ${l.text}.`).join(" ") : " 남은 할 일은 없습니다.");
+  const u=new SpeechSynthesisUtterance(txt); u.lang="ko-KR";
+  const ko=s.getVoices().find(v=>/^ko/i.test(v.lang)); if(ko) u.voice=ko;
+  s.speak(u);
+};
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+renderAll();
+</script>
+</body>
+</html>
