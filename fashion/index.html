@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 뭐 입지?</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fffdf9; --ink:#22201c; --muted:#7a746b;
+    --line:#e6e0d6; --accent:#c8553d; --accent-soft:#f3dcd5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);min-height:100vh;padding:32px 16px 60px;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto}
+  header{margin-bottom:28px}
+  .date{font-size:13px;color:var(--muted);letter-spacing:.04em}
+  h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+  h1 span{color:var(--accent)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+  .label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .temp-row{display:flex;align-items:center;gap:16px}
+  .temp-val{font-size:44px;font-weight:800;min-width:110px;font-variant-numeric:tabular-nums}
+  input[type=range]{flex:1;accent-color:var(--accent);height:6px}
+  .ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+  .ghost:hover{border-color:var(--ink)}
+  .status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--ink)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}.temp-val{font-size:36px;min-width:90px}}
+  .go{width:100%;background:var(--accent);color:#fff;border:none;border-radius:14px;padding:16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin:4px 0 22px;transition:.15s}
+  .go:hover{filter:brightness(1.07)}
+  .go:active{transform:scale(.99)}
+  #result{display:none}
+  .res-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:12px}
+  .res-title{font-size:22px;font-weight:800}
+  .res-sub{font-size:13px;color:var(--muted)}
+  .palette{display:flex;gap:6px}
+  .sw{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.1)}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;animation:pop .35s ease both}
+  .item .ico{font-size:28px}
+  .item .cat{font-size:12px;color:var(--muted);margin-top:8px}
+  .item .name{font-size:16px;font-weight:700;margin-top:2px}
+  .item .color{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:6px}
+  .item .color i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+  .tip{margin-top:14px;background:var(--accent-soft);border-radius:14px;padding:14px 16px;font-size:14px}
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .actions button{flex:1}
+  .btn2{background:#fff;border:1px solid var(--ink);border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+  .btn2:hover{background:var(--ink);color:#fff}
+  .saved{margin-top:24px}
+  .saved h3{font-size:15px;margin-bottom:10px}
+  .saved-list{display:flex;flex-direction:column;gap:8px}
+  .saved-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+  .saved-item button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="date" id="today"></div>
+    <h1>오늘 뭐 <span>입지?</span></h1>
+  </header>
+
+  <div class="panel">
+    <div class="label">
+      <span>기온 (체감)</span>
+      <button class="ghost" id="geoBtn">📍 현재 위치 날씨 불러오기</button>
+    </div>
+    <div class="temp-row">
+      <div class="temp-val" id="tempVal">2°C</div>
+      <input type="range" id="temp" min="-15" max="35" value="2">
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="label">스타일</div>
+      <div class="chips" id="styleChips">
+        <button class="chip on" data-v="c">캐주얼</button>
+        <button class="chip" data-v="m">미니멀</button>
+        <button class="chip" data-v="s">스트릿</button>
+        <button class="chip" data-v="f">포멀·출근</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="label">오늘 일정</div>
+      <div class="chips" id="planChips">
+        <button class="chip on" data-v="daily">일상</button>
+        <button class="chip" data-v="date">데이트</button>
+        <button class="chip" data-v="work">출근</button>
+        <button class="chip" data-v="out">야외활동</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="label">날씨 옵션</div>
+    <div class="chips" id="wxChips">
+      <button class="chip" data-v="rain">☔ 비/눈</button>
+      <button class="chip" data-v="wind">💨 바람 강함</button>
+      <button class="chip" data-v="gap">🌗 일교차 큼</button>
+    </div>
+  </div>
+
+  <button class="go" id="goBtn">코디 추천받기</button>
+
+  <section id="result">
+    <div class="res-head">
+      <div>
+        <div class="res-title" id="resTitle"></div>
+        <div class="res-sub" id="resSub"></div>
+      </div>
+      <div class="palette" id="palette"></div>
+    </div>
+    <div class="items" id="items"></div>
+    <div class="tip" id="tip"></div>
+    <div class="actions">
+      <button class="btn2" id="againBtn">🔄 다른 조합</button>
+      <button class="btn2" id="saveBtn">♡ 이 코디 저장</button>
+    </div>
+  </section>
+
+  <section class="saved" id="savedWrap" style="display:none">
+    <h3>저장한 코디</h3>
+    <div class="saved-list" id="savedList"></div>
+  </section>
+</div>
+
+<script>
+/* 아이템 표기: "이름|스타일코드" (c 캐주얼, m 미니멀, s 스트릿, f 포멀). 코드 없으면 모든 스타일. */
+const BANDS = [
+  { max: 4, name: "한겨울", feel: "많이 추워요. 보온이 최우선!",
+    outer: ["롱패딩|cs","숏패딩|cs","울 롱코트|mf","무스탕|cm","푸퍼 다운 점퍼|s","캐시미어 코트|mf"],
+    top: ["두꺼운 터틀넥 니트|cmf","기모 후드티|cs","기모 맨투맨|cs","케이블 니트|cm","울 셔츠 + 니트 베스트|mf","플리스 집업|s"],
+    bottom: ["기모 청바지|cs","울 슬랙스|mf","기모 조거팬츠|s","코듀로이 팬츠|cm","울 와이드 팬츠|m","니트 롱스커트 + 기모 스타킹|mf"],
+    shoes: ["어그 부츠|c","첼시 부츠|mf","워커 부츠|s","방한 스니커즈|cs","더비 슈즈|f"],
+    extra: ["목도리","니트 비니","장갑","히트텍 이너","귀마개"] },
+  { max: 8, name: "초겨울", feel: "쌀쌀해요. 코트와 니트 조합이 딱.",
+    outer: ["울 코트|mf","가죽 자켓|cs","경량 패딩|c","히든 후드 다운|s","더플코트|c","블레이저 + 머플러|f"],
+    top: ["라운드 니트|cmf","맨투맨|cs","후드티|s","터틀넥|mf","옥스퍼드 셔츠 + 니트|cf"],
+    bottom: ["청바지|cs","슬랙스|mf","카고 팬츠|s","코듀로이 팬츠|c","미디 스커트 + 스타킹|mf"],
+    shoes: ["첼시 부츠|mf","로퍼|mf","하이탑 스니커즈|s","스니커즈|c","더비 슈즈|f"],
+    extra: ["머플러","히트텍 이너","비니","가죽 장갑"] },
+  { max: 11, name: "늦가을", feel: "선선해요. 트렌치코트나 점퍼가 좋아요.",
+    outer: ["트렌치코트|mf","야상 점퍼|c","항공 점퍼|s","데님 자켓 + 이너 니트|c","블레이저|f","코치 자켓|s"],
+    top: ["니트|cmf","맨투맨|cs","셔츠|mf","후드티|s","긴팔 티셔츠|c"],
+    bottom: ["청바지|cs","슬랙스|mf","치노 팬츠|c","와이드 데님|s","플리츠 스커트|m"],
+    shoes: ["로퍼|mf","스니커즈|c","부츠|s","더비 슈즈|f"],
+    extra: ["얇은 스카프","볼캡","토트백"] },
+  { max: 16, name: "환절기", feel: "아침저녁엔 서늘해요. 걸칠 것 하나 챙기세요.",
+    outer: ["가디건|cm","데님 자켓|cs","블레이저|mf","바람막이|s","셔켓|c","얇은 트렌치|mf"],
+    top: ["긴팔 티셔츠|cs","셔츠|mf","얇은 맨투맨|c","스트라이프 티|c","그래픽 롱슬리브|s"],
+    bottom: ["청바지|cs","슬랙스|mf","치노 팬츠|cm","카고 팬츠|s","롱스커트|m"],
+    shoes: ["스니커즈|cs","로퍼|mf","캔버스화|c","옥스퍼드 슈즈|f"],
+    extra: ["에코백","볼캡","얇은 스카프"] },
+  { max: 19, name: "선선한 날", feel: "활동하기 딱 좋은 날씨예요.",
+    outer: ["얇은 가디건|cm","오버셔츠|cs","언컨 블레이저|f",""],
+    top: ["얇은 니트|mf","맨투맨|cs","긴팔 셔츠|mf","후드티|s","헨리넥 티셔츠|c"],
+    bottom: ["청바지|cs","면바지|c","슬랙스|mf","와이드 팬츠|ms","미디 스커트|m"],
+    shoes: ["스니커즈|cs","로퍼|mf","뮬|m","스케이트화|s"],
+    extra: ["선글라스","캔버스 토트","볼캡"] },
+  { max: 22, name: "따뜻한 날", feel: "가볍게 입어도 괜찮아요.",
+    outer: ["얇은 셔츠 아우터|c","린넨 블레이저|f",""],
+    top: ["긴팔 티셔츠|cs","블라우스|mf","얇은 셔츠|cm","폴로 셔츠|cf","오버핏 롱슬리브|s"],
+    bottom: ["면바지|c","슬랙스|mf","청바지|cs","와이드 팬츠|m","카고 팬츠|s"],
+    shoes: ["스니커즈|cs","로퍼|mf","샌들|m"],
+    extra: ["선글라스","캡모자","크로스백"] },
+  { max: 27, name: "초여름", feel: "더워지기 시작해요. 통기성 좋은 소재로!",
+    outer: [""],
+    top: ["반팔 티셔츠|cs","반팔 셔츠|cm","린넨 셔츠|mf","폴로 셔츠|cf","오버핏 그래픽 티|s"],
+    bottom: ["반바지|cs","면바지|c","린넨 팬츠|mf","얇은 슬랙스|f","카고 쇼츠|s"],
+    shoes: ["스니커즈|cs","샌들|cm","로퍼|f","슬라이드|s"],
+    extra: ["선글라스","버킷햇","선크림 필수"] },
+  { max: 99, name: "한여름", feel: "무더워요. 최대한 시원하게!",
+    outer: [""],
+    top: ["민소매|cs","반팔 티셔츠|cs","린넨 셔츠|mf","얇은 반팔 셔츠|mf","나시 + 오버셔츠|s"],
+    bottom: ["반바지|cs","린넨 팬츠|mf","원피스 대체 가능|m","얇은 슬랙스|f","버뮤다 쇼츠|c"],
+    shoes: ["샌들|cm","슬리퍼|s","캔버스화|c","로퍼|f"],
+    extra: ["선글라스","버킷햇","손풍기","양산"] }
+];
+
+const PALETTES = {
+  c:[["네이비","#2b3a55"],["화이트","#f5f3ef"],["베이지","#d8c3a5"],["그레이","#8d8d8d"],["카키","#6b6b47"],["버건디","#7b2d3b"],["블루 데님","#4a6c92"]],
+  m:[["블랙","#1e1e1e"],["화이트","#f5f3ef"],["오트밀","#e3d9c6"],["차콜","#3b3b3b"],["크림","#f1e8d6"],["토프","#8b7d6b"]],
+  s:[["블랙","#1e1e1e"],["올리브","#5a5f3a"],["오렌지","#e46b2c"],["그레이","#8d8d8d"],["포레스트","#2f4b3a"],["화이트","#f5f3ef"],["로열블루","#2f5bb7"]],
+  f:[["네이비","#2b3a55"],["차콜","#3b3b3b"],["화이트","#f5f3ef"],["카멜","#b58a5a"],["라이트블루","#bcd0e6"],["브라운","#5b3e2b"]]
+};
+
+const ICONS = {outer:"🧥",top:"👕",bottom:"👖",shoes:"👟",extra:"🧣"};
+const CATS  = {outer:"아우터",top:"상의",bottom:"하의",shoes:"신발",extra:"포인트"};
+const STYLE_NAMES = {c:"캐주얼",m:"미니멀",s:"스트릿",f:"포멀"};
+const PLAN_TIPS = {
+  daily:"편안함 위주로, 신발은 오래 걸어도 괜찮은 걸로 고르세요.",
+  date:"한 가지 포인트 컬러나 액세서리로 신경 쓴 느낌을 더해보세요.",
+  work:"단정한 핏이 중요해요. 상하의 중 하나는 무채색으로 맞추면 실패가 적어요.",
+  out:"움직이기 편한 소재와 여벌 레이어를 챙기세요."
+};
+
+const state = {style:"c", plan:"daily", wx:new Set(), last:null};
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function parse(s){ const [n,c] = s.split("|"); return {name:n, styles:c||"cmsf"}; }
+function choose(list, style){
+  const items = list.map(parse);
+  const fit = items.filter(i=>i.styles.includes(style));
+  return pick(fit.length ? fit : items).name;
+}
+function bandFor(t){ return BANDS.find(b=>t<=b.max); }
+
+function generate(){
+  let t = +$("temp").value;
+  if(state.wx.has("wind")) t -= 3;           // 바람 강하면 체감 낮춤
+  const band = bandFor(t);
+  const st = state.style;
+  let plan = state.plan;
+  let styleUse = st;
+  if(plan==="work" && st==="s") styleUse = "m";  // 출근 + 스트릿 → 미니멀 쪽으로
+
+  const out = {
+    outer: choose(band.outer, styleUse),
+    top: choose(band.top, styleUse),
+    bottom: choose(band.bottom, styleUse),
+    shoes: choose(band.shoes, styleUse),
+    extra: pick(band.extra)
+  };
+  if(plan==="out" && t<=16) out.outer = t<=4 ? "롱패딩" : "바람막이 / 경량 패딩";
+  if(plan==="out" && t>16) out.shoes = "러닝화";
+  if(state.wx.has("rain")){
+    out.shoes = t<=8 ? "방수 부츠" : "레인부츠 / 방수 스니커즈";
+    out.extra = "우산 ☂️";
+  }
+  if(state.wx.has("gap") && !out.outer) out.outer = "가방에 넣을 얇은 가디건";
+
+  // 컬러 배정
+  const pal = [...PALETTES[st]].sort(()=>Math.random()-.5);
+  const colors = {};
+  let i=0;
+  for(const k of ["outer","top","bottom","shoes"]){ if(out[k]) colors[k]=pal[i++%pal.length]; }
+
+  state.last = {t:+$("temp").value, band:band.name, out, colors};
+  render(band, out, colors, t);
+}
+
+function render(band, out, colors, feelT){
+  $("result").style.display="block";
+  $("resTitle").textContent = `${band.name} 코디 · ${STYLE_NAMES[state.style]}`;
+  const real = +$("temp").value;
+  $("resSub").textContent = real!==feelT ? `기온 ${real}°C · 바람 때문에 체감 ${feelT}°C 기준` : `기온 ${real}°C 기준 · ${band.feel}`;
+  $("palette").innerHTML = Object.values(colors).map(c=>`<div class="sw" title="${c[0]}" style="background:${c[1]}"></div>`).join("");
+  let html="", d=0;
+  for(const k of ["outer","top","bottom","shoes","extra"]){
+    if(!out[k]) continue;
+    const c = colors[k];
+    html += `<div class="item" style="animation-delay:${d++*60}ms">
+      <div class="ico">${k==="shoes"&&/부츠/.test(out[k])?"🥾":ICONS[k]}</div>
+      <div class="cat">${CATS[k]}</div>
+      <div class="name">${out[k]}</div>
+      ${c?`<div class="color"><i style="background:${c[1]}"></i>${c[0]}</div>`:""}
+    </div>`;
+  }
+  $("items").innerHTML = html;
+  let tip = "💡 " + PLAN_TIPS[state.plan];
+  if(state.wx.has("gap")) tip += " 일교차가 크니 겹쳐 입고 벗기 쉬운 레이어드를 추천해요.";
+  if(state.wx.has("rain")) tip += " 밝은 색 하의는 물튐이 보이니 어두운 톤이 좋아요.";
+  $("tip").textContent = tip;
+  $("result").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+/* 저장 (브라우저에 보관, 실패해도 동작) */
+let saved = [];
+try{ saved = JSON.parse(localStorage.getItem("ootd-saved")||"[]"); }catch(e){}
+function persist(){ try{ localStorage.setItem("ootd-saved", JSON.stringify(saved)); }catch(e){} }
+function renderSaved(){
+  $("savedWrap").style.display = saved.length ? "block" : "none";
+  $("savedList").innerHTML = saved.map((s,i)=>`<div class="saved-item">
+    <span><b>${s.t}°C</b> · ${[s.out.outer,s.out.top,s.out.bottom,s.out.shoes].filter(Boolean).join(" / ")}</span>
+    <button data-i="${i}" title="삭제">×</button></div>`).join("");
+}
+$("savedList").addEventListener("click",e=>{
+  if(e.target.dataset.i!==undefined){ saved.splice(+e.target.dataset.i,1); persist(); renderSaved(); }
+});
+$("saveBtn").onclick = ()=>{
+  if(!state.last) return;
+  saved.unshift(state.last); saved = saved.slice(0,10); persist(); renderSaved();
+  $("saveBtn").textContent="♥ 저장됨"; setTimeout(()=>$("saveBtn").textContent="♡ 이 코디 저장",1200);
+};
+
+/* 입력 */
+function single(id, key){
+  $(id).addEventListener("click",e=>{
+    if(!e.target.classList.contains("chip")) return;
+    [...$(id).children].forEach(c=>c.classList.remove("on"));
+    e.target.classList.add("on"); state[key]=e.target.dataset.v;
+    if(state.last) generate();
+  });
+}
+single("styleChips","style"); single("planChips","plan");
+$("wxChips").addEventListener("click",e=>{
+  if(!e.target.classList.contains("chip")) return;
+  const v=e.target.dataset.v;
+  e.target.classList.toggle("on");
+  state.wx.has(v)?state.wx.delete(v):state.wx.add(v);
+  if(state.last) generate();
+});
+$("temp").addEventListener("input",()=>{ $("tempVal").textContent = $("temp").value+"°C"; });
+$("goBtn").onclick = generate;
+$("againBtn").onclick = generate;
+
+/* 현재 위치 날씨 (Open-Meteo, 키 불필요) */
+$("geoBtn").onclick = ()=>{
+  const st=$("status");
+  if(!navigator.geolocation){ st.textContent="이 브라우저는 위치를 지원하지 않아요. 슬라이더로 맞춰주세요."; return; }
+  st.textContent="위치 확인 중…";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const {latitude:la, longitude:lo} = pos.coords;
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=apparent_temperature,temperature_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
+      const d = await r.json();
+      const feel = Math.round(d.current.apparent_temperature);
+      $("temp").value = Math.max(-15,Math.min(35,feel));
+      $("tempVal").textContent = $("temp").value+"°C";
+      const setChip=(v,on)=>{ const c=$("wxChips").querySelector(`[data-v=${v}]`); c.classList.toggle("on",on); on?state.wx.add(v):state.wx.delete(v); };
+      setChip("rain", d.current.precipitation>0);
+      setChip("gap", (d.daily.temperature_2m_max[0]-d.daily.temperature_2m_min[0])>=10);
+      st.textContent=`현재 ${d.current.temperature_2m}°C · 체감 ${feel}°C · 최고 ${d.daily.temperature_2m_max[0]}° / 최저 ${d.daily.temperature_2m_min[0]}°`;
+      generate();
+    }catch(e){ st.textContent="날씨를 불러오지 못했어요. 슬라이더로 직접 맞춰주세요."; }
+  }, ()=>{ st.textContent="위치 권한이 없어요. 슬라이더로 직접 맞춰주세요."; });
+};
+
+/* 날짜 + 계절 기본값 */
+const now=new Date();
+$("today").textContent = now.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+const m=now.getMonth()+1;
+const def = {1:-2,2:1,3:7,4:13,5:18,6:23,7:27,8:28,9:22,10:15,11:7,12:1}[m];
+$("temp").value=def; $("tempVal").textContent=def+"°C";
+renderSaved();
+</script>
+</body>
+</html>
