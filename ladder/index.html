@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 내기 사다리</title>
+<style>
+  :root{--bg:#0f0d22;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.6)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% -10%,#4a2a1a 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.45;overflow-x:hidden}
+  body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:#c47a3a;filter:blur(140px);opacity:.25;top:-220px;left:-160px;z-index:-1}
+  body::after{content:"";position:fixed;width:480px;height:480px;border-radius:50%;background:#ff5f9e;filter:blur(140px);opacity:.18;bottom:-220px;right:-160px;z-index:-1}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:26px 16px 60px;text-align:center}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,#ffcf8a,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:20px;text-align:left;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .lab{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 8px 7px 14px;border-radius:999px;font-size:14px;font-weight:700;background:var(--c)}
+  .chip button{background:rgba(0,0,0,.2);border:none;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:1}
+  .add{display:flex;gap:8px}
+  .add input{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none}
+  .btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,.16)}
+  .btn.primary{background:linear-gradient(135deg,#c47a3a,#ff8a5c);border:none;font-weight:800}
+  .opts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:14px}
+  .step{display:inline-flex;align-items:center;gap:6px}
+  .step button{width:30px;height:30px;border-radius:50%;background:var(--panel);border:1px solid var(--line)}
+  .step b{min-width:18px;text-align:center}
+  .presets{display:flex;flex-wrap:wrap;gap:6px}
+  .preset{font-size:13px;padding:6px 12px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .preset.on{background:#fff;color:#222;border-color:#fff}
+  .go{width:100%;margin-top:16px;padding:15px;font-size:17px}
+
+  .board{margin-top:20px;display:none}
+  .board.show{display:block}
+  .svg-box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px 6px;overflow-x:auto}
+  svg{display:block;margin:0 auto;max-width:100%;height:auto}
+  .name{cursor:pointer}
+  .name rect{transition:transform .15s}
+  .name:hover rect{filter:brightness(1.15)}
+  .name text,.res text{font-weight:800;pointer-events:none}
+  .path{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+  .cover{transition:opacity .4s}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .final{margin-top:18px;min-height:40px}
+  .winner{display:inline-block;padding:18px 26px;border-radius:22px;background:linear-gradient(135deg,#c47a3a,#ff8a5c);box-shadow:0 18px 40px -12px #ff8a5c;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+  .winner .big{font-size:28px;font-weight:900}
+  .winner .s{font-size:14px;opacity:.9}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  .list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;font-size:13px}
+  .list span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>☕ 커피 내기 <span>사다리</span></h1>
+  <p class="sub">이름 넣고, 사다리 타고, 쏘는 사람 정하기</p>
+
+  <section class="panel" id="setup">
+    <div class="lab">참가자 (2~10명)</div>
+    <div class="chips" id="people"></div>
+    <form class="add" id="addForm">
+      <input id="nameIn" placeholder="이름 입력하고 Enter" maxlength="8" autocomplete="off">
+      <button class="btn">추가</button>
+    </form>
+    <div class="opts">
+      <div class="step">쏘는 사람 <button type="button" id="minus">−</button><b id="winN">1</b><button type="button" id="plus">＋</button>명</div>
+      <div class="presets" id="presets">
+        <button class="preset on" data-p="커피">☕ 커피</button>
+        <button class="preset" data-p="간식">🍩 간식</button>
+        <button class="preset" data-p="점심">🍱 점심</button>
+        <button class="preset" data-p="청소">🧹 청소당번</button>
+      </div>
+    </div>
+    <button class="btn primary go" id="goBtn">사다리 만들기 🪜</button>
+  </section>
+
+  <section class="board" id="board">
+    <p class="sub">이름을 누르면 그 사람 사다리를 타요. 결과는 가려져 있어요!</p>
+    <div class="svg-box"><svg id="svg"></svg></div>
+    <div class="row">
+      <button class="btn primary" id="allBtn">🎬 전체 결과 보기</button>
+      <button class="btn" id="reBtn">🔀 다시 섞기</button>
+      <button class="btn" id="editBtn">✏️ 참가자 수정</button>
+    </div>
+    <div class="final" id="final"></div>
+  </section>
+</div>
+
+<script>
+const COLORS=["#ff5f6d","#ff9f1c","#f4c430","#19b98a","#2bb5e4","#6c8cff","#9b5cff","#ff5f9e","#4ecdc4","#e07a5f"];
+const PRESET={커피:{win:"☕ 커피 쏘기",lose:"😎 통과",verb:"커피 쏩니다"},간식:{win:"🍩 간식 쏘기",lose:"😎 통과",verb:"간식 쏩니다"},
+  점심:{win:"🍱 점심 쏘기",lose:"😎 통과",verb:"점심 쏩니다"},청소:{win:"🧹 청소 당번",lose:"😎 통과",verb:"청소 당번이에요"}};
+const KEY="ladder-v1";
+let st={people:["나","김대리","이과장","박사원"],winN:1,preset:"커피"};
+try{ st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} };
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ───── 참가자 설정 ───── */
+function renderSetup(){
+  $("people").innerHTML=st.people.map((p,i)=>`<span class="chip" style="--c:${COLORS[i%COLORS.length]}">${esc(p)}<button data-i="${i}" title="빼기">✕</button></span>`).join("");
+  st.winN=Math.max(1,Math.min(st.winN,Math.max(1,st.people.length-1)));
+  $("winN").textContent=st.winN;
+  [...$("presets").children].forEach(b=>b.classList.toggle("on",b.dataset.p===st.preset));
+  save();
+}
+$("people").onclick=e=>{ if(e.target.dataset.i!==undefined){ st.people.splice(+e.target.dataset.i,1); renderSetup(); } };
+$("addForm").onsubmit=e=>{
+  e.preventDefault();
+  const names=$("nameIn").value.split(/[,\s]+/).map(s=>s.trim()).filter(Boolean);
+  for(const n of names){ if(st.people.length>=10) break; st.people.push(n); }
+  $("nameIn").value=""; renderSetup();
+};
+$("minus").onclick=()=>{ st.winN--; renderSetup(); };
+$("plus").onclick=()=>{ st.winN++; renderSetup(); };
+$("presets").onclick=e=>{ const b=e.target.closest(".preset"); if(b){ st.preset=b.dataset.p; renderSetup(); } };
+
+/* ───── 사다리 만들기 ───── */
+const LEVELS=14;
+let rungs=[], results=[], revealed=new Set(), animating=false;
+let G={};
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function build(){
+  const n=st.people.length;
+  if(n<2){ alert("2명 이상 넣어주세요"); return false; }
+  // 가로줄: 각 층마다 이웃끼리 겹치지 않게 랜덤 배치, 모든 칸 사이에 최소 1개 보장
+  rungs=[];
+  for(let l=0;l<LEVELS;l++){
+    const row=new Array(n-1).fill(false);
+    for(let c=0;c<n-1;c++){ if(Math.random()<0.45 && !(c>0&&row[c-1])) row[c]=true; }
+    rungs.push(row);
+  }
+  for(let c=0;c<n-1;c++){
+    if(!rungs.some(r=>r[c])){
+      for(const l of shuffle([...Array(LEVELS).keys()])){ const r=rungs[l]; if(!(c>0&&r[c-1]) && !(c<n-2&&r[c+1])){ r[c]=true; break; } }
+    }
+  }
+  const p=PRESET[st.preset];
+  results=shuffle(Array.from({length:n},(_,i)=>i<st.winN?p.win:p.lose));
+  revealed=new Set();
+  draw(); $("final").innerHTML="";
+  return true;
+}
+function trace(start){
+  let c=start; const pts=[[c,-1]];
+  for(let l=0;l<LEVELS;l++){
+    pts.push([c,l]);
+    if(c<rungs[l].length && rungs[l][c]){ c++; pts.push([c,l]); }
+    else if(c>0 && rungs[l][c-1]){ c--; pts.push([c,l]); }
+  }
+  pts.push([c,LEVELS]);
+  return {end:c,pts};
+}
+function draw(){
+  const n=st.people.length;
+  const colW=Math.max(64,Math.min(100,640/n)), W=colW*n+20, top=70, h=34, H=top+h*LEVELS+h+80;
+  const X=c=>10+colW*c+colW/2, Y=l=>l<0?top-8:l>=LEVELS?top+h*LEVELS+8:top+h*l+h/2;
+  G={X,Y,colW,top,h,W,H};
+  const svg=$("svg"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("width",W);
+  let s="";
+  for(let c=0;c<n;c++) s+=`<line x1="${X(c)}" y1="${top-8}" x2="${X(c)}" y2="${top+h*LEVELS+8}" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/>`;
+  rungs.forEach((r,l)=>r.forEach((on,c)=>{ if(on) s+=`<line x1="${X(c)}" y1="${Y(l)}" x2="${X(c+1)}" y2="${Y(l)}" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/>`; }));
+  s+=`<g id="paths"></g>`;
+  const bw=colW-10;
+  st.people.forEach((p,i)=>{
+    s+=`<g class="name" data-i="${i}"><rect x="${X(i)-bw/2}" y="14" width="${bw}" height="40" rx="12" fill="${COLORS[i%COLORS.length]}"/>
+      <text x="${X(i)}" y="40" text-anchor="middle" fill="#fff" font-size="${bw<70?13:15}">${esc(p)}</text></g>`;
+  });
+  results.forEach((r,i)=>{
+    const win=r===PRESET[st.preset].win, y=top+h*LEVELS+22;
+    s+=`<g class="res"><rect x="${X(i)-bw/2}" y="${y}" width="${bw}" height="46" rx="12" fill="${win?"#ffcf8a":"rgba(255,255,255,.12)"}"/>
+      <text x="${X(i)}" y="${y+28}" text-anchor="middle" fill="${win?"#3a2210":"#fff"}" font-size="${bw<70?11:13}">${esc(r)}</text>
+      <g class="cover" id="cv${i}"><rect x="${X(i)-bw/2}" y="${y}" width="${bw}" height="46" rx="12" fill="#3b3456" stroke="rgba(255,255,255,.25)"/>
+      <text x="${X(i)}" y="${y+30}" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="20">?</text></g></g>`;
+  });
+  svg.innerHTML=s;
+}
+
+/* ───── 사다리 타기 애니메이션 ───── */
+function run(i){
+  return new Promise(res=>{
+    const {end,pts}=trace(i), {X,Y}=G;
+    const d=pts.map((p,k)=>`${k?"L":"M"}${X(p[0])},${Y(p[1])}`).join(" ");
+    const ns="http://www.w3.org/2000/svg", path=document.createElementNS(ns,"path");
+    path.setAttribute("d",d); path.setAttribute("class","path"); path.setAttribute("stroke",COLORS[i%COLORS.length]);
+    $("paths").appendChild(path);
+    const len=path.getTotalLength();
+    path.style.strokeDasharray=len; path.style.strokeDashoffset=len;
+    path.getBoundingClientRect();
+    path.style.transition=`stroke-dashoffset ${Math.min(2.6,0.9+len/900)}s linear`;
+    path.style.strokeDashoffset=0;
+    setTimeout(()=>{
+      const cv=document.getElementById("cv"+end); if(cv) cv.style.opacity=0;
+      revealed.add(i); res(end);
+    }, Math.min(2600,900+len/900*1000)+50);
+  });
+}
+$("svg").addEventListener("click",async e=>{
+  const g=e.target.closest(".name"); if(!g||animating) return;
+  const i=+g.dataset.i; if(revealed.has(i)) return;
+  animating=true; const end=await run(i); animating=false;
+  if(results[end]===PRESET[st.preset].win) confetti(25);
+  if(revealed.size===st.people.length) showFinal();
+});
+$("allBtn").onclick=async ()=>{
+  if(animating) return; animating=true;
+  for(let i=0;i<st.people.length;i++){ if(!revealed.has(i)) await run(i); }
+  animating=false; showFinal();
+};
+function showFinal(){
+  const p=PRESET[st.preset];
+  const map=st.people.map((name,i)=>({name,r:results[trace(i).end]}));
+  const winners=map.filter(x=>x.r===p.win).map(x=>x.name);
+  $("final").innerHTML=`<div class="winner"><div class="s">오늘의 주인공</div><div class="big">🎉 ${winners.map(esc).join(", ")}</div><div class="s">${p.verb}! 잘 먹겠습니다 🙏</div></div>
+    <div class="list">${map.map(x=>`<span>${esc(x.name)} → ${esc(x.r)}</span>`).join("")}</div>`;
+  confetti(90);
+  if(navigator.vibrate) navigator.vibrate([80,60,80]);
+}
+
+$("goBtn").onclick=()=>{ if(build()){ $("setup").style.display="none"; $("board").classList.add("show"); } };
+$("reBtn").onclick=()=>{ if(!animating) build(); };
+$("editBtn").onclick=()=>{ if(animating) return; $("board").classList.remove("show"); $("setup").style.display=""; };
+
+function confetti(n){
+  const cs=["#ffcf8a","#ff8a5c","#ff5f9e","#19e3b1","#6c8cff","#fff","#c47a3a"];
+  for(let i=0;i<n;i++){
+    const p=document.createElement("div"); p.className="confetti";
+    p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length];
+    p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s";
+    p.style.borderRadius=Math.random()<.5?"50%":"2px";
+    document.body.appendChild(p); setTimeout(()=>p.remove(),3800);
+  }
+}
+renderSetup();
+</script>
+</body>
+</html>
