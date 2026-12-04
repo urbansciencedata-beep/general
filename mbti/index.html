@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 직장인 MBTI</title>
+<style>
+  :root{--bg:#0f0d22;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--a:#6c8cff;--b:#ff5f9e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% -10%,#1f3a6e 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5;overflow-x:hidden}
+  body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:#6c8cff;filter:blur(140px);opacity:.25;top:-220px;left:-160px;z-index:-1}
+  body::after{content:"";position:fixed;width:480px;height:480px;border-radius:50%;background:#ff5f9e;filter:blur(140px);opacity:.2;bottom:-220px;right:-160px;z-index:-1}
+  button,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:600px;margin:0 auto;padding:28px 16px 60px;text-align:center}
+  h1{font-size:32px;font-weight:900;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,#8ab4ff,#ff9bd2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .screen{display:none;margin-top:22px}
+  .screen.show{display:block;animation:in .4s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-size:14px}
+  .btn:hover{background:rgba(255,255,255,.16)}
+  .btn.primary{background:linear-gradient(135deg,#6c8cff,#ff5f9e);border:none;font-weight:900;font-size:17px;padding:15px 30px;box-shadow:0 14px 30px -12px #ff5f9e}
+
+  /* 시작 */
+  .intro .big{font-size:80px;line-height:1;margin-bottom:10px;animation:bob 3s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+  .intro p{color:var(--muted);margin:6px 0 20px}
+  .last{margin-top:14px;font-size:13px;color:var(--muted)}
+  .last button{background:none;border:none;color:#fff;text-decoration:underline}
+
+  /* 질문 */
+  .prog{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .track{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:22px}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#6c8cff,#ff5f9e);transition:width .35s ease}
+  .q-emoji{font-size:44px}
+  .q{font-size:20px;font-weight:800;margin:10px 0 22px;letter-spacing:-.01em;min-height:60px}
+  .opts{display:grid;gap:12px}
+  .opt{text-align:left;padding:18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:16px;transition:.15s}
+  .opt:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
+  .opt b{display:inline-block;width:28px;height:28px;border-radius:50%;text-align:center;line-height:28px;font-size:13px;margin-right:10px;background:var(--c)}
+  .back{margin-top:16px;background:none;border:none;color:var(--muted);font-size:13px}
+
+  /* 결과 */
+  .r-head{border-radius:26px;padding:28px 20px;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 24px 50px -18px var(--c1);position:relative;overflow:hidden}
+  .r-head::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.15);top:-90px;right:-60px}
+  .r-emoji{font-size:72px;line-height:1}
+  .r-type{font-size:56px;font-weight:900;letter-spacing:.04em;line-height:1.1;margin-top:6px}
+  .r-nick{font-size:20px;font-weight:800}
+  .r-one{font-size:15px;opacity:.92;margin-top:8px}
+  .axes{display:grid;gap:12px;margin-top:16px;text-align:left}
+  .axis{font-size:13px}
+  .axis .lr{display:flex;justify-content:space-between;margin-bottom:5px;color:var(--muted)}
+  .axis .lr b{color:#fff}
+  .axis .bar{height:10px;border-radius:999px;background:var(--b);position:relative;overflow:hidden}
+  .axis .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--a);border-radius:999px;transition:width 1s ease}
+  .sec{margin-top:14px;text-align:left}
+  .sec h3{font-size:15px;margin-bottom:8px}
+  .sec ul{list-style:none;display:grid;gap:6px}
+  .sec li{font-size:14px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 12px}
+  .sec p{font-size:14px}
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mcard{border-radius:16px;padding:14px;text-align:center;background:rgba(255,255,255,.06)}
+  .mcard .e{font-size:30px}
+  .mcard .t{font-size:12px;color:var(--muted)}
+  .mcard .v{font-size:20px;font-weight:900}
+  .mcard .n{font-size:12px;color:var(--muted)}
+  .check{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:#fff}
+  select option{color:#000}
+  .score{margin-top:12px;font-size:14px;min-height:20px}
+  .score b{font-size:26px;font-weight:900}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .note{font-size:12px;color:var(--muted);margin-top:14px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧠 나의 직장인 <span>MBTI</span></h1>
+  <p class="sub">회사에서의 나는 어떤 유형일까?</p>
+
+  <!-- 시작 -->
+  <section class="screen show intro" id="sIntro">
+    <div class="panel">
+      <div class="big">🧑‍💼</div>
+      <b style="font-size:18px">회사 상황 질문 20개</b>
+      <p>깊게 고민하지 말고, 평소의 나에 가까운 쪽을 고르세요.<br>약 2분 걸려요.</p>
+      <button class="btn primary" id="startBtn">테스트 시작하기 →</button>
+      <div class="last" id="last"></div>
+    </div>
+  </section>
+
+  <!-- 질문 -->
+  <section class="screen" id="sQ">
+    <div class="panel">
+      <div class="prog"><span id="qNum">1 / 20</span><span id="qAxis"></span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="q-emoji" id="qEmoji"></div>
+      <div class="q" id="qText"></div>
+      <div class="opts">
+        <button class="opt" id="optA" style="--c:var(--a)"></button>
+        <button class="opt" id="optB" style="--c:var(--b)"></button>
+      </div>
+      <button class="back" id="backBtn">← 이전 질문</button>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="screen" id="sR">
+    <div class="r-head" id="rHead">
+      <div class="r-emoji" id="rEmoji"></div>
+      <div class="r-type" id="rType"></div>
+      <div class="r-nick" id="rNick"></div>
+      <div class="r-one" id="rOne"></div>
+    </div>
+    <div class="panel axes" id="axes"></div>
+    <div class="panel sec"><h3>💪 회사에서 나의 강점</h3><ul id="rGood"></ul></div>
+    <div class="panel sec"><h3>😵 이럴 때 지쳐요</h3><p id="rBad"></p></div>
+    <div class="panel sec"><h3>💡 나에게 맞는 업무 팁</h3><p id="rTip"></p></div>
+    <div class="panel sec"><h3>🤝 동료 궁합</h3>
+      <div class="match" id="rMatch"></div>
+      <div class="check" style="margin-top:14px">
+        <span style="font-size:14px">동료 유형</span>
+        <select id="mateSel"></select>
+        <button class="btn" id="mateBtn">궁합 보기</button>
+      </div>
+      <div class="score" id="mateScore"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="copyBtn">📋 결과 공유</button>
+      <button class="btn" id="speakBtn">🔊 읽어주기</button>
+      <button class="btn" id="retryBtn">🔄 다시 하기</button>
+    </div>
+    <p class="note">재미로 보는 직장인 버전 성격 테스트예요. 공식 MBTI® 검사와는 관련이 없어요.</p>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 질문: [축, 이모지, 질문, A답(왼쪽 글자), B답(오른쪽 글자)] */
+const Q=[
+  ["EI","🍻","갑자기 잡힌 팀 회식, 나는?","오 좋아! 분위기 메이커 출동","집에 가고 싶다… 1차만 하고 빠져야지"],
+  ["SN","📊","새 프로젝트를 맡았을 때 먼저 하는 건?","지난 자료와 사례부터 찾아본다","전체 그림과 새로운 방향부터 상상한다"],
+  ["TF","💬","동료가 낸 기획안에 문제가 보일 때","문제점을 정확하게 짚어준다","좋은 점부터 말하고 조심스럽게 의견을 낸다"],
+  ["JP","🗓️","월요일 아침 나의 모습은?","이번 주 할 일 목록이 이미 정리돼 있다","일단 출근해서 급한 것부터 처리한다"],
+  ["EI","📞","궁금한 게 생기면","바로 옆자리에 가서 물어본다","메신저로 정리해서 보낸다"],
+  ["SN","🧾","업무 지시를 받을 때 좋은 건","구체적인 예시와 기한이 딱 정해진 지시","목적만 알려주고 방법은 맡겨주는 지시"],
+  ["TF","😢","후배가 실수해서 울상일 때","원인이랑 해결 방법부터 같이 정리한다","괜찮다고 먼저 다독여준다"],
+  ["JP","✈️","휴가 계획은","숙소, 동선, 맛집까지 미리 짜둔다","비행기표만 끊고 가서 정한다"],
+  ["EI","🔋","주말에 에너지를 충전하는 방법","친구들 만나서 놀아야 충전된다","집에서 혼자 쉬어야 충전된다"],
+  ["SN","💭","회의 중 내 머릿속은","지금 논의되는 안건에 집중","'근데 이걸 이렇게 바꾸면?' 딴생각 폭주"],
+  ["TF","🏆","좋은 팀장의 조건은","공정하고 판단이 정확한 사람","팀원 마음을 잘 알아주는 사람"],
+  ["JP","⏰","마감이 일주일 남았다","오늘부터 조금씩 나눠서 한다","마감 직전에 폭발적인 집중력을 발휘한다"],
+  ["EI","🎤","발표를 맡게 되면","떨리긴 해도 은근 즐겁다","최대한 짧게 끝내고 싶다"],
+  ["SN","🛠️","일을 처리하는 방식","검증된 방법대로 정확하게","새로운 방법을 시도해보는 게 재밌다"],
+  ["TF","📝","인사평가 피드백을 받을 때 중요한 건","객관적인 근거와 수치","노력을 알아주는 한마디"],
+  ["JP","🧹","내 책상 상태는","항상 정리정돈, 물건마다 자리가 있다","어지러워도 어디에 뭐가 있는지는 안다"],
+  ["EI","🍱","점심시간에 더 좋은 건","여럿이 수다 떨면서 먹기","조용히 혼밥하며 쉬기"],
+  ["SN","📖","신입 교육 자료를 만든다면","단계별 매뉴얼과 체크리스트","왜 이 일을 하는지 큰 흐름 설명"],
+  ["TF","⚖️","팀원 둘이 다툴 때 나는","누가 맞는지 사실관계를 따져본다","둘 다 서운하지 않게 분위기를 푼다"],
+  ["JP","🔀","갑자기 계획이 바뀌면","스트레스! 다시 계획을 세워야 한다","오히려 좋아, 유연하게 대응한다"]
+];
+const AXIS_NAME={EI:["E 외향","I 내향"],SN:["S 감각","N 직관"],TF:["T 사고","F 감정"],JP:["J 판단","P 인식"]};
+
+/* 16유형 직장인 버전 */
+const T={
+ ISTJ:{e:"📋",nick:"걸어다니는 사내 규정집",one:"약속과 마감은 무조건 지키는 회사의 기둥",c:["#3a5a8c","#6c8cff"],good:["마감을 놓치는 법이 없다","자료와 숫자를 꼼꼼하게 챙긴다","한 번 맡은 일은 끝까지 책임진다"],bad:"갑작스런 계획 변경과 '대충 알아서 해줘'라는 지시",tip:"체크리스트로 일을 쪼개고, 변경 사항은 문서로 받아두면 마음이 편해요.",best:["ESFP","ESTP"]},
+ ISFJ:{e:"🫶",nick:"팀의 수호천사",one:"말없이 다 챙겨주는 든든한 동료",c:["#4a8c7a","#19c4a0"],good:["동료의 필요를 먼저 알아챈다","세심하고 실수가 적다","팀 분위기를 따뜻하게 만든다"],bad:"내 노력이 당연하게 여겨질 때, 갈등 상황 한가운데 있을 때",tip:"부탁을 다 들어주지 말고, 거절도 업무의 일부라고 생각하세요.",best:["ESFP","ESTP"]},
+ INFJ:{e:"🔮",nick:"조용한 비전 제시자",one:"사람의 마음과 회사의 방향을 동시에 읽는 사람",c:["#5b3a8c","#9b5cff"],good:["큰 그림과 의미를 잘 짚는다","동료의 고민을 깊이 들어준다","글과 기획안 정리를 잘한다"],bad:"의미 없는 반복 업무, 가치관에 안 맞는 일을 해야 할 때",tip:"혼자 생각할 시간을 일정에 넣어두고, 왜 하는 일인지 먼저 정리하면 힘이 나요.",best:["ENFP","ENTP"]},
+ INTJ:{e:"♟️",nick:"전략실의 설계자",one:"5년 뒤까지 계산하고 움직이는 전략가",c:["#2b3a55","#4d5cff"],good:["복잡한 문제를 구조화한다","효율적인 방법을 찾아낸다","혼자서도 높은 완성도를 낸다"],bad:"비효율적인 회의, 근거 없는 결정",tip:"내 머릿속 계획을 팀에 자주 공유하면 오해가 줄고 지지를 얻기 쉬워요.",best:["ENFP","ENTP"]},
+ ISTP:{e:"🔧",nick:"말보다 손이 빠른 해결사",one:"문제가 생기면 조용히 나타나 고치고 사라지는 사람",c:["#4a5a6a","#2bb5e4"],good:["위기 상황에서 침착하다","실용적인 해결책을 빠르게 낸다","도구와 시스템을 잘 다룬다"],bad:"길고 감정적인 회의, 과도한 간섭",tip:"결과를 짧게라도 공유해 주면 팀이 내 성과를 더 잘 알아봐요.",best:["ESFJ","ESTJ"]},
+ ISFP:{e:"🎨",nick:"감성 충만 숨은 실력자",one:"조용하지만 결과물에 센스가 묻어나는 사람",c:["#8c5a7a","#ff9bd2"],good:["디자인·디테일 감각이 좋다","팀원과 갈등 없이 잘 지낸다","맡은 일을 성실히 해낸다"],bad:"딱딱한 분위기에서 압박받을 때, 비판이 날카로울 때",tip:"내 의견을 미리 메모해두고 회의에서 한 가지만이라도 말해보세요.",best:["ENFJ","ESFJ"]},
+ INFP:{e:"🌙",nick:"사무실의 몽상가",one:"좋아하는 일이면 누구보다 깊게 몰입하는 이상주의자",c:["#6a4a9c","#b49bff"],good:["창의적인 아이디어가 많다","진심 어린 글과 소통을 한다","의미 있는 일에 엄청난 열정을 보인다"],bad:"숫자만 보는 평가, 의미를 모르겠는 일",tip:"하기 싫은 일은 작은 단위로 쪼개서 끝낼 때마다 스스로 보상하세요.",best:["ENFJ","ENTJ"]},
+ INTP:{e:"🧪",nick:"사내 연구소장",one:"'왜?'를 끝까지 파고드는 논리 장인",c:["#3a6a8c","#5fd3b3"],good:["논리적 오류를 잘 찾는다","새로운 기술을 빨리 익힌다","복잡한 문제를 즐긴다"],bad:"정해진 대로만 하라는 지시, 반복되는 보고",tip:"아이디어를 마감과 함께 묶어두면 생각이 결과물로 이어져요.",best:["ENTJ","ESTJ"]},
+ ESTP:{e:"⚡",nick:"현장형 돌격대장",one:"일단 부딪쳐서 해결하는 실전파",c:["#c4503a","#ff9f1c"],good:["순발력과 협상력이 좋다","위기에서 빛난다","분위기를 빠르게 띄운다"],bad:"오래 앉아서 하는 서류 작업, 느린 의사결정",tip:"중요한 일은 실행 전에 5분만 체크리스트를 확인하는 습관을 들이세요.",best:["ISFJ","ISTJ"]},
+ ESFP:{e:"🎉",nick:"사무실 분위기 메이커",one:"이 사람이 있으면 월요일도 즐겁다",c:["#e0475b","#ffb21e"],good:["사람들과 금방 친해진다","팀 분위기를 밝게 만든다","현장 대응력이 뛰어나다"],bad:"혼자 하는 긴 작업, 딱딱한 규칙",tip:"재미없는 업무는 동료와 함께하거나 음악과 함께 하면 훨씬 수월해요.",best:["ISFJ","ISTJ"]},
+ ENFP:{e:"🌈",nick:"아이디어 폭죽",one:"회의실에 에너지를 불어넣는 열정 만수르",c:["#ff5f9e","#ffb21e"],good:["아이디어가 끝없이 나온다","사람들을 설득하고 움직인다","새로운 일을 두려워하지 않는다"],bad:"반복 업무와 세세한 마무리 작업",tip:"시작한 일 3개 중 1개는 끝까지 마무리하는 '완료 데이'를 정해보세요.",best:["INFJ","INTJ"]},
+ ENTP:{e:"💡",nick:"회의실 토론왕",one:"반대 의견도 일부러 내보는 혁신가",c:["#ff7f3a","#ff5f9e"],good:["새로운 관점을 제시한다","말과 논리로 설득을 잘한다","변화에 빠르게 적응한다"],bad:"'원래 이렇게 해왔어'라는 말, 단순 반복",tip:"토론은 좋지만, 결정이 나면 실행으로 빠르게 넘어가면 신뢰가 쌓여요.",best:["INFJ","INTJ"]},
+ ESTJ:{e:"📈",nick:"프로 일잘러 팀장감",one:"체계를 세우고 성과를 내는 실행가",c:["#2f5bb7","#19b98a"],good:["조직과 일정 관리를 잘한다","결정이 빠르고 명확하다","책임감이 강하다"],bad:"규칙을 안 지키는 사람, 애매한 업무 분장",tip:"가끔은 결과보다 과정의 노력을 칭찬해 주면 팀이 더 잘 따라와요.",best:["ISTP","INTP"]},
+ ESFJ:{e:"🤗",nick:"사내 인싸 총무",one:"생일·경조사 다 챙기는 팀의 엄마",c:["#ff7f6b","#ff9bd2"],good:["팀워크를 잘 만든다","사람들의 필요를 빠르게 챙긴다","협조적이고 성실하다"],bad:"팀 분위기가 차갑거나 갈등이 있을 때",tip:"모두를 만족시키려 하기보다, 오늘 내 우선순위 하나를 먼저 지키세요.",best:["ISFP","ISTP"]},
+ ENFJ:{e:"🌟",nick:"모두의 멘토",one:"사람을 성장시키는 따뜻한 리더",c:["#e0b23c","#ff7f6b"],good:["팀원의 강점을 잘 끌어낸다","설득력 있게 말한다","비전을 공유하고 동기부여를 한다"],bad:"내 도움을 거절당하거나, 팀이 흩어질 때",tip:"남을 챙기는 만큼 내 일정과 체력도 챙기세요. 거절해도 괜찮아요.",best:["INFP","ISFP"]},
+ ENTJ:{e:"👑",nick:"타고난 CEO",one:"목표를 정하면 길을 만들어 가는 리더",c:["#7b2d3b","#e0475b"],good:["목표 설정과 추진력이 강하다","빠르고 과감하게 결정한다","큰 일을 체계적으로 이끈다"],bad:"무능하다고 느껴지는 상황, 느린 진행",tip:"속도를 조금 늦추고 팀원의 의견을 한 번 더 물으면 더 멀리 갈 수 있어요.",best:["INFP","INTP"]}
+};
+
+const $=id=>document.getElementById(id);
+let idx=0, answers=[];
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("show")); $(id).classList.add("show"); window.scrollTo({top:0,behavior:"smooth"}); }
+
+function renderQ(){
+  const [ax,e,q,a,b]=Q[idx];
+  $("qNum").textContent=`${idx+1} / ${Q.length}`;
+  $("qAxis").textContent=`${AXIS_NAME[ax][0].split(" ")[0]} vs ${AXIS_NAME[ax][1].split(" ")[0]}`;
+  $("fill").style.width=(idx/Q.length*100)+"%";
+  $("qEmoji").textContent=e; $("qText").textContent=q;
+  $("optA").innerHTML=`<b>A</b>${a}`; $("optB").innerHTML=`<b>B</b>${b}`;
+  $("backBtn").style.visibility= idx ? "visible":"hidden";
+}
+function answer(v){
+  answers[idx]=v;
+  if(idx<Q.length-1){ idx++; renderQ(); } else { $("fill").style.width="100%"; setTimeout(finish,250); }
+}
+$("optA").onclick=()=>answer(0); $("optB").onclick=()=>answer(1);
+$("backBtn").onclick=()=>{ if(idx>0){ idx--; renderQ(); } };
+$("startBtn").onclick=()=>{ idx=0; answers=[]; renderQ(); show("sQ"); };
+$("retryBtn").onclick=()=>{ idx=0; answers=[]; renderQ(); show("sQ"); };
+
+let result=null;
+function finish(){
+  const cnt={EI:[0,0],SN:[0,0],TF:[0,0],JP:[0,0]};
+  Q.forEach((q,i)=>cnt[q[0]][answers[i]]++);
+  const type=Object.keys(cnt).map(k=>cnt[k][0]>cnt[k][1]?k[0]:k[1]).join("");
+  result={type,cnt};
+  try{ localStorage.setItem("mbti-me",JSON.stringify(result)); }catch(e){}
+  renderResult(); show("sR"); confetti();
+}
+function renderResult(){
+  const {type,cnt}=result, t=T[type];
+  $("rHead").style.setProperty("--c1",t.c[0]); $("rHead").style.setProperty("--c2",t.c[1]);
+  $("rEmoji").textContent=t.e; $("rType").textContent=type; $("rNick").textContent=t.nick; $("rOne").textContent=t.one;
+  $("axes").innerHTML=Object.keys(cnt).map(k=>{
+    const [a,b]=cnt[k], pa=Math.round(a/(a+b)*100);
+    return `<div class="axis"><div class="lr"><span${pa>=50?' style="color:#fff;font-weight:800"':""}>${AXIS_NAME[k][0]} ${pa}%</span><span${pa<50?' style="color:#fff;font-weight:800"':""}>${100-pa}% ${AXIS_NAME[k][1]}</span></div>
+      <div class="bar"><i style="width:0" data-w="${pa}"></i></div></div>`;
+  }).join("");
+  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll(".axis i").forEach(i=>i.style.width=i.dataset.w+"%"),100));
+  $("rGood").innerHTML=t.good.map(g=>`<li>✔ ${g}</li>`).join("");
+  $("rBad").textContent=t.bad; $("rTip").textContent=t.tip;
+  const worst=opposite(type);
+  $("rMatch").innerHTML=t.best.map((b,i)=>`<div class="mcard"><div class="e">${T[b].e}</div><div class="t">${i?"이 유형과도 잘 맞아요":"찰떡 동료"}</div><div class="v">${b}</div><div class="n">${T[b].nick}</div></div>`).join("")+
+    `<div class="mcard" style="grid-column:1/-1"><div class="t">😅 서로 이해하려면 노력이 필요한 동료</div><div class="v">${T[worst].e} ${worst}</div><div class="n">${T[worst].nick} · 다르기 때문에 배울 게 많아요</div></div>`;
+  $("mateSel").innerHTML=Object.keys(T).map(k=>`<option value="${k}">${k} · ${T[k].nick}</option>`).join("");
+  $("mateScore").innerHTML="";
+}
+/* 가장 맞추기 어려운 상대: 외향/내향만 같고 나머지 반대 */
+function opposite(t){ return t[0]+(t[1]==="S"?"N":"S")+(t[2]==="T"?"F":"T")+(t[3]==="J"?"P":"J"); }
+function compat(a,b){
+  if(T[a].best.includes(b)||T[b].best.includes(a)) return 95;
+  let s=50;
+  if(a[1]===b[1]) s+=20;          // 같은 정보 처리 방식 → 대화가 잘 통함
+  if(a[0]!==b[0]) s+=8;           // 외향·내향 보완
+  if(a[3]===b[3]) s+=8;           // 일하는 속도 비슷
+  if(a[2]!==b[2]) s+=6; else s+=3;// 사고·감정 보완
+  if(b===opposite(a)) s-=15;
+  return Math.max(35,Math.min(92,s));
+}
+$("mateBtn").onclick=()=>{
+  const b=$("mateSel").value, s=compat(result.type,b);
+  const msg= s>=90?"찰떡궁합! 같이 프로젝트 하면 성과 보장 🔥": s>=75?"잘 맞아요. 서로 편하게 일할 수 있어요 😊":
+    s>=60?"무난해요. 역할만 잘 나누면 좋은 팀 👍": s>=45?"스타일이 달라요. 미리 소통 방식을 맞춰두세요 🤝":"정반대! 서로의 다름을 존중하면 오히려 최강 조합 ⚖️";
+  $("mateScore").innerHTML=`${T[result.type].e} ${result.type} × ${T[b].e} ${b} → <b>${s}점</b><br>${msg}`;
+};
+
+function asText(){
+  const t=T[result.type];
+  return `🧠 나의 직장인 MBTI는 ${result.type}!\n${t.e} ${t.nick}\n"${t.one}"\n💪 강점: ${t.good.join(", ")}\n🤝 찰떡 동료: ${t.best.join(", ")}\n\n너는 무슨 유형이야? 👉 ${location.href.startsWith("http")?location.href:""}`;
+}
+$("copyBtn").onclick=async()=>{
+  try{ await navigator.clipboard.writeText(asText()); }
+  catch(e){ const x=document.createElement("textarea"); x.value=asText(); document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); }
+  toast("복사했어요 · 동료에게 보내보세요!");
+};
+$("speakBtn").onclick=()=>{
+  const s=window.speechSynthesis; if(!s) return toast("음성 읽기를 지원하지 않는 브라우저예요");
+  if(s.speaking){ s.cancel(); return; }
+  const t=T[result.type];
+  const u=new SpeechSynthesisUtterance(`당신의 직장인 MBTI는 ${result.type.split("").join(" ")}, ${t.nick}입니다. ${t.one}. 강점은 ${t.good.join(", ")}. 업무 팁. ${t.tip}`);
+  u.lang="ko-KR"; const ko=s.getVoices().find(v=>/^ko/i.test(v.lang)); if(ko) u.voice=ko; s.speak(u);
+};
+
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+function confetti(){
+  const cs=["#6c8cff","#ff5f9e","#ffd36e","#19e3b1","#b49bff","#fff"];
+  for(let i=0;i<70;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length];
+    p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px";
+    document.body.appendChild(p); setTimeout(()=>p.remove(),3800); }
+}
+
+/* 지난 결과 */
+try{
+  const prev=JSON.parse(localStorage.getItem("mbti-me")||"null");
+  if(prev&&T[prev.type]){ $("last").innerHTML=`지난 결과: <b>${T[prev.type].e} ${prev.type}</b> · <button id="seeLast">다시 보기</button>`;
+    $("seeLast").onclick=()=>{ result=prev; renderResult(); show("sR"); }; }
+}catch(e){}
+</script>
+</body>
+</html>
