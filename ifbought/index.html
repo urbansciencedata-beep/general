@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그때 샀더라면</title>
+<style>
+:root{--bg:#0e0f1c;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--up:#ff4d5e;--down:#4d8cff;--acc:#ffb21e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,var(--glow,#3a1d2e) 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:var(--blob,#ff4d5e);filter:blur(140px);opacity:.16;top:-220px;right:-160px;z-index:-1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+h1 span{background:linear-gradient(90deg,var(--g1,#ff7a8a),var(--g2,#ffcf5a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 small{font-size:12px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr 1fr}}
+.grid>*,.grid3>*,label{min-width:0}
+.inp{min-width:0}
+label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.inp input,.inp select{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:17px;font-weight:700;padding:10px 0}
+.inp select option{color:#000}
+.inp span{color:var(--muted);font-size:13px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text],input[type=date],textarea,select.box{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none;color-scheme:dark}
+select.box option{color:#000}
+.hint{font-size:11px;color:var(--muted)}
+.hero{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,var(--c1,#c43a4a),var(--c2,#ff7a45));box-shadow:0 24px 50px -18px var(--c1,#c43a4a);position:relative;overflow:hidden}
+.hero .t{font-size:14px;opacity:.92}
+.hero .v{font-size:clamp(32px,9vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.hero .s{font-size:14px;margin-top:6px;opacity:.95}
+.rows>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.rows>div:first-child{border-top:none}
+.rows b{font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:76px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:13px}
+.seg button.on{background:#fff;color:#1e1a2e;border-color:#fff}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.primary{background:linear-gradient(135deg,var(--b1,#ff4d5e),var(--b2,#ff9f1c));border:none;font-weight:800}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.up{color:var(--up)}.down{color:var(--down)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+th{color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+canvas{width:100%;display:block}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.row-in{display:grid;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.row-in:first-child{border-top:none}
+.row-in input,.row-in select{width:100%;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px;color:#fff;font-size:14px;font-weight:700;outline:none}
+.row-in select option{color:#000}
+.x{background:none;border:none;color:var(--muted);font-size:18px;padding:0 4px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+body{--glow:#3a1d2e;--blob:#ff7a45}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>😭 그때 <span>샀더라면…</span></h1>
+  <p class="sub">가격만 넣으면 지금 얼마였을지 계산해요</p>
+
+  <div class="panel">
+    <div class="grid">
+      <label>종목 이름<input type="text" id="name"></label>
+      <label>그때 (연도)<div class="inp"><input type="number" id="year"><span>년</span></div></label>
+      <label>그때 가격<div class="inp"><input type="number" id="then" step="any"><span>원</span></div></label>
+      <label>지금 가격<div class="inp"><input type="number" id="now" step="any"><span>원</span></div></label>
+      <label>넣었을 돈<div class="inp"><input type="number" id="money"><span>만원</span></div></label>
+      <label>그 사이 받은 배당 (총)<div class="inp"><input type="number" id="div" step="0.5"><span>%</span></div><span class="hint">모르면 0</span></label>
+    </div>
+    <p class="hint" style="margin-top:10px">가격은 증권사 앱 차트에서 찾아 넣어주세요. 액면분할이 있었다면 수정주가로 넣어야 정확해요.</p>
+  </div>
+
+  <div class="hero" id="hero"></div>
+  <div class="panel"><div class="rows" id="rows"></div></div>
+  <div class="panel">
+    <h3>🍗 그 돈이면…</h3>
+    <div id="fun" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
+  </div>
+  <div class="panel">
+    <h3>🏦 같은 돈을 예금에 넣었다면 <small><input type="number" id="dep" step="0.1" style="width:60px;padding:4px 6px;font-size:13px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;color:#fff">% 복리</small></h3>
+    <div class="rows" id="depRows"></div>
+  </div>
+  <div class="actions"><button class="btn" id="share">📋 결과 공유</button></div>
+  <p class="note">재미로 보는 계산이에요. 과거 수익률이 미래를 보장하지 않아요. 세금·수수료·환율은 빼고 계산했어요.</p>
+
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const won=x=>(x<0?"-":"")+Math.round(Math.abs(x)).toLocaleString()+"원";
+function big(x){ const a=Math.abs(x), s=x<0?"-":""; if(a>=1e8){ const e=Math.floor(a/1e8), r=Math.round((a%1e8)/1e4); return s+e+"억"+(r?" "+r.toLocaleString()+"만":"")+"원"; } if(a>=1e4) return s+Math.round(a/1e4).toLocaleString()+"만원"; return s+Math.round(a).toLocaleString()+"원"; }
+const pct=(x,d=2)=>(x>0?"+":"")+(isFinite(x)?x.toFixed(d):"0")+"%";
+const cls=x=>x>0?"up":x<0?"down":"";
+const num=(x,d=0)=>isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):"-";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(key,def){ try{ return Object.assign(def,JSON.parse(localStorage.getItem(key)||"{}")); }catch(e){ return def; } }
+function store(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); }catch(e){} }
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+async function copyText(t,msg){ try{ await navigator.clipboard.writeText(t); }catch(e){ const x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); } toast(msg||"복사했어요"); }
+function bindInputs(ids,st,cb){ ids.forEach(k=>{ const el=$(k); if(!el) return; el.value=st[k]; el.addEventListener("input",()=>{ st[k]= el.type==="number"||el.type==="range" ? (el.value===""?0:+el.value) : el.value; cb(); }); }); }
+function bindSeg(id,st,key,cb){ const seg=$(id); [...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===String(st[key]))); seg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st[key]=b.dataset.v; [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); cb(); }; }
+function confetti(n=70){ const cs=["#ff4d5e","#ffcf5a","#19e3b1","#4d8cff","#b49bff","#fff"]; for(let i=0;i<n;i++){ const p=document.createElement("div"); p.className="confetti"; p.style.left=Math.random()*100+"vw"; p.style.background=cs[i%cs.length]; p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*.4)+"s"; p.style.borderRadius=Math.random()<.5?"50%":"2px"; document.body.appendChild(p); setTimeout(()=>p.remove(),3800); } }
+/* 선 그래프: series=[{pts:[[x,y],...],color,fill?,width?}], xFmt(x), yFmt(y) */
+function lineChart(cv,series,o={}){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight||240; cv.width=W*dpr; cv.height=H*dpr;
+  const x=cv.getContext("2d"); x.scale(dpr,dpr); x.clearRect(0,0,W,H);
+  const all=series.flatMap(s=>s.pts); if(!all.length) return;
+  const minX=Math.min(...all.map(p=>p[0])), maxX=Math.max(...all.map(p=>p[0]))||1;
+  const minY=Math.min(0,...all.map(p=>p[1])), maxY=Math.max(...all.map(p=>p[1]))*1.08||1;
+  const L=52,R=12,T=12,B=24, X=v=>L+(W-L-R)*(v-minX)/((maxX-minX)||1), Y=v=>T+(H-T-B)*(1-(v-minY)/((maxY-minY)||1));
+  x.font="11px sans-serif"; x.strokeStyle="rgba(255,255,255,.08)"; x.fillStyle="rgba(255,255,255,.5)";
+  for(let i=0;i<=4;i++){ const v=minY+(maxY-minY)*i/4, y=Y(v); x.beginPath(); x.moveTo(L,y); x.lineTo(W-R,y); x.stroke(); x.textAlign="right"; x.fillText((o.yFmt||(v=>Math.round(v)))(v),L-6,y+4); }
+  const ticks=o.xTicks||6; x.textAlign="center";
+  for(let i=0;i<=ticks;i++){ const v=minX+(maxX-minX)*i/ticks; x.fillText((o.xFmt||(v=>Math.round(v)))(v),X(v),H-6); }
+  series.forEach(s=>{ if(!s.pts.length) return;
+    if(s.fill){ x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.lineTo(X(s.pts[s.pts.length-1][0]),Y(minY)); x.lineTo(X(s.pts[0][0]),Y(minY)); x.closePath(); x.fillStyle=s.fill; x.fill(); }
+    x.beginPath(); s.pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.strokeStyle=s.color; x.lineWidth=s.width||3; x.lineJoin="round"; if(s.dash) x.setLineDash(s.dash); x.stroke(); x.setLineDash([]); });
+  if(o.mark){ const [mx,my,label]=o.mark, px=X(mx), py=Y(my); x.beginPath(); x.arc(px,py,7,0,Math.PI*2); x.fillStyle="#fff"; x.fill(); x.font="bold 13px sans-serif"; x.textAlign=px>W-80?"right":px<80?"left":"center"; x.fillText(label,px,py-14); }
+}
+
+
+const st=load("ifbought-v1",{name:"그 주식",year:2016,then:20000,now:120000,money:100,div:10,dep:3});
+const ITEMS=[["🍗","치킨",23000,"마리"],["☕","아메리카노",4500,"잔"],["📱","최신 스마트폰",1500000,"대"],["✈️","제주 왕복 항공권",120000,"번"],["🏖️","해외여행 (1인)",2000000,"번"],["🚗","경차",15000000,"대"]];
+bindInputs(["name","year","then","now","money","div","dep"],st,render);
+function render(){
+  store("ifbought-v1",st);
+  const inv=st.money*1e4, ratio=st.then?st.now/st.then:0, val=inv*ratio*(1+st.div/100), gain=val-inv, r=inv?gain/inv*100:0;
+  const yrs=Math.max(0.1,new Date().getFullYear()-st.year+ (new Date().getMonth()/12)), cagr=(Math.pow(val/inv||0,1/yrs)-1)*100;
+  const up=gain>=0;
+  $("hero").style.setProperty("--c1",up?"#c43a4a":"#2f5bb7"); $("hero").style.setProperty("--c2",up?"#ffb21e":"#4d8cff");
+  $("hero").innerHTML=`<div class="t">${st.year}년에 ${esc(st.name)}을(를) ${big(inv)} 샀다면 지금</div><div class="v">${big(val)}</div><div class="s">${up?"😭 놓친 수익":"😮‍💨 다행히 피한 손실"} <b>${big(Math.abs(gain))}</b> (${pct(r,1)})</div>`;
+  $("rows").innerHTML=`<div><span>몇 배?</span><b>${(val/inv||0).toFixed(2)}배</b></div><div><span>기간</span><b>약 ${yrs.toFixed(1)}년</b></div><div><span>연평균 수익률 (CAGR)</span><b class="${cls(cagr)}">${pct(cagr,1)}</b></div><div><span>샀을 주식 수</span><b>${num(inv/st.then,2)}주</b></div>`;
+  $("fun").innerHTML=ITEMS.map(([e,n,p,u])=>`<div style="background:rgba(255,255,255,.06);border-radius:14px;padding:12px;text-align:center"><div style="font-size:28px">${e}</div><b style="font-size:18px">${num(Math.max(0,Math.floor(Math.abs(gain)/p)))}${u}</b><div class="hint">${n}</div></div>`).join("");
+  const depV=inv*Math.pow(1+st.dep/100,yrs);
+  $("depRows").innerHTML=`<div><span>예금이었다면</span><b>${big(depV)}</b></div><div><span>주식이 예금보다</span><b class="${cls(val-depV)}">${big(val-depV)} ${val>depV?"더 벌었어요":"덜 벌었어요"}</b></div>`;
+}
+$("share").onclick=()=>{ const inv=st.money*1e4, val=inv*(st.now/st.then)*(1+st.div/100); copyText(`😭 ${st.year}년에 ${st.name} ${big(inv)} 샀으면 지금 ${big(val)}… (${(val/inv).toFixed(1)}배)`); };
+render();
+
+</script>
+</body>
+</html>
