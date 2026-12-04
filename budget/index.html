@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 월급으로 얼마짜리 집?</title>
+<style>
+  :root{--bg:#0c1a1f;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--acc:#2ec4a6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,#3a2a6e 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+  .wrap{max-width:700px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+  h1 span{background:linear-gradient(90deg,#b49bff,#5fe3c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+  h3{font-size:15px;margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+  .inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .inp input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:10px 0}
+  .inp span{color:var(--muted);font-size:13px}
+  .hint{font-size:11px;color:var(--muted)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:90px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+  .seg button.on{background:#fff;color:#2a1a5e;border-color:#fff}
+  .hero{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,#5b4bd6,#2ec4a6);box-shadow:0 24px 50px -18px #5b4bd6}
+  .hero .t{font-size:14px;opacity:.9}
+  .hero .d{font-size:clamp(38px,10vw,58px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+  .hero .s{font-size:14px;margin-top:6px;opacity:.95}
+  .stack{display:flex;height:34px;border-radius:12px;overflow:hidden;margin-top:12px;font-size:12px;font-weight:800}
+  .stack div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:flex .5s}
+  .rows{display:grid;gap:8px}
+  .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .row:first-child{border-top:none}
+  .row b{font-weight:800}
+  .lim{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .lim div{background:rgba(255,255,255,.06);border-radius:14px;padding:10px;text-align:center;border:2px solid transparent}
+  .lim div.bind{border-color:#ffcf5a}
+  .lim b{display:block;font-size:17px}
+  .lim span{font-size:11px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08)}
+  th{color:var(--muted);font-weight:700}
+  td:first-child,th:first-child{text-align:left}
+  tr.ok td{color:#5fe3c0}
+  .note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💼 내 월급으로 <span>얼마짜리 집?</span></h1>
+  <p class="sub">LTV · DSR · 대출 한도 규제를 넣어 계산한 예상치</p>
+
+  <div class="panel grid">
+    <label>연소득 (세전)<div class="inp"><input type="number" id="income" value="5000"><span>만원</span></div><span class="hint">부부 합산 가능</span></label>
+    <label>지금 쓸 수 있는 현금<div class="inp"><input type="number" id="cash" value="20000"><span>만원</span></div></label>
+    <label>다른 대출 연간 원리금<div class="inp"><input type="number" id="other" value="0"><span>만원</span></div><span class="hint">신용대출·차 할부 등 1년에 갚는 돈</span></label>
+    <label>예상 대출 금리<div class="inp"><input type="number" id="rate" value="4.0" step="0.1"><span>%</span></div></label>
+  </div>
+  <div class="panel">
+    <h3>📍 집이 있는 곳</h3>
+    <div class="seg" id="region"><button data-v="reg" class="on">서울·규제지역</button><button data-v="metro">수도권 (비규제)</button><button data-v="local">지방</button></div>
+    <h3 style="margin-top:14px">🙋 나는</h3>
+    <div class="seg" id="first"><button data-v="0" class="on">무주택 (일반)</button><button data-v="1">생애최초 구입</button></div>
+    <h3 style="margin-top:14px">📆 만기 · 금리 방식</h3>
+    <div class="seg" id="term"><button data-v="30">30년</button><button data-v="40" class="on">40년</button></div>
+    <div class="seg" id="rtype" style="margin-top:6px"><button data-v="var" class="on">변동금리</button><button data-v="fix">고정금리</button></div>
+  </div>
+
+  <div class="hero" id="hero"></div>
+  <div class="panel">
+    <h3>🧱 이 집을 사면 돈은 이렇게</h3>
+    <div class="stack" id="stack"></div>
+    <div class="rows" id="rows" style="margin-top:10px"></div>
+  </div>
+  <div class="panel">
+    <h3>🔒 대출 한도를 정하는 세 가지 (가장 작은 값이 적용)</h3>
+    <div class="lim" id="lim"></div>
+    <p class="hint" style="margin-top:8px" id="limWhy"></p>
+  </div>
+  <div class="panel">
+    <h3>🏷️ 집값별로 보면</h3>
+    <table><thead><tr><th>집값</th><th>대출 가능</th><th>필요 현금</th><th>월 상환</th></tr></thead><tbody id="tbl"></tbody></table>
+  </div>
+
+  <p class="note">
+    적용 기준 (2025.10.15 대책 이후, 무주택자 주택담보대출)<br>
+    · LTV: 서울·규제지역 40%, 비규제 70%, 생애최초 70%<br>
+    · 수도권·규제지역 한도: 집값 15억 이하 6억, 15~25억 4억, 25억 초과 2억<br>
+    · DSR 40%(은행권), 스트레스 금리: 수도권·규제지역 3%p, 지방 0.75%p(변동금리 기준, 고정금리는 미적용으로 단순화)<br>
+    · 부대비용(취득세·복비 등)은 집값의 3%로 가정했어요.<br>
+    실제 한도는 신용·소득 증빙·금융사 정책·대출 상품(디딤돌·보금자리론 등 정책대출은 기준이 달라요)에 따라 달라요. 계약 전 반드시 은행에서 한도 조회를 받으세요.
+  </p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="budget-v1";
+let st={income:5000,cash:20000,other:0,rate:4.0,region:"reg",first:"0",term:"40",rtype:"var"};
+try{ st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const EXTRA=0.03;
+function man(v){ v=Math.round(v); if(v<=0) return "0원"; const e=Math.floor(v/10000), r=v%10000; return (e?e+"억"+(r?" ":""):"")+(r?r.toLocaleString()+"만":"")+"원"; }
+const eok=v=> v>=10000 ? (Math.round(v/1000)/10)+"억" : Math.round(v).toLocaleString()+"만";
+
+function rules(){
+  const first=st.first==="1";
+  const ltv = st.region==="reg" ? (first?0.7:0.4) : 0.7;
+  const stress = st.rtype==="fix" ? 0 : (st.region==="local" ? 0.75 : 3);
+  return {ltv,stress,capped:st.region!=="local"};
+}
+function capFor(price){ // 만원
+  if(!rules().capped) return Infinity;
+  if(st.region!=="local" && st.first==="1") return 60000;
+  return price<=150000 ? 60000 : price<=250000 ? 40000 : 20000;
+}
+function pvAnnuity(monthly,ratePct,years){ const i=ratePct/100/12, n=years*12; return i? monthly*(1-Math.pow(1+i,-n))/i : monthly*n; }
+function pmt(P,ratePct,years){ const i=ratePct/100/12, n=years*12; return i? P*i/(1-Math.pow(1+i,-n)) : P/n; }
+function dsrLoan(){
+  const r=rules(), allowed=Math.max(0, st.income*0.4 - st.other);
+  return pvAnnuity(allowed/12, st.rate+r.stress, +st.term);
+}
+function loanFor(price){
+  const r=rules(), a=price*r.ltv, b=capFor(price), c=dsrLoan();
+  const loan=Math.max(0,Math.min(a,b,c));
+  const bind = loan===a?"ltv": loan===b?"cap":"dsr";
+  return {loan,a,b,c,bind};
+}
+function maxPrice(){
+  let best=0;
+  for(let p=0;p<=600000;p+=100){ const l=loanFor(p).loan; if(st.cash+l >= p*(1+EXTRA)) best=p; }
+  return best;
+}
+
+function render(){
+  try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){}
+  const P=maxPrice(), L=loanFor(P), r=rules();
+  const own=P*(1+EXTRA)-L.loan, monthly=pmt(L.loan,st.rate,+st.term);
+  $("hero").innerHTML = P<=0 ? `<div class="t">지금 조건으로는</div><div class="d">현금이 더 필요해요</div>`
+    : `<div class="t">살 수 있는 집값 (최대)</div><div class="d">약 ${eok(P)}</div><div class="s">대출 ${man(L.loan)} + 내 돈 ${man(own)} · 월 상환 약 ${man(monthly)}</div>`;
+  const tot=P*(1+EXTRA)||1, parts=[["대출",L.loan,"#5b4bd6"],["내 돈",P-L.loan,"#2ec4a6"],["부대비용",P*EXTRA,"#ffcf5a"]];
+  $("stack").innerHTML=parts.map(([n,v,c])=>`<div style="flex:${Math.max(v,0)};background:${c};color:${c==="#ffcf5a"?"#3a2a10":"#fff"}">${v/tot>.12?n+" "+eok(v):""}</div>`).join("");
+  $("rows").innerHTML=`
+    <div class="row"><span>집값</span><b>${man(P)}</b></div>
+    <div class="row"><span>대출 (${st.term}년, ${st.rate}%, 원리금균등)</span><b>${man(L.loan)}</b></div>
+    <div class="row"><span>내 현금 (부대비용 포함)</span><b>${man(own)} / 보유 ${man(st.cash)}</b></div>
+    <div class="row"><span>월 상환액 (실제 금리 기준)</span><b>${man(monthly)}</b></div>
+    <div class="row"><span>월급 대비 상환 부담</span><b>${st.income?Math.round((monthly*12+st.other)/st.income*100):0}%</b></div>`;
+  const lims=[["ltv","LTV "+Math.round(r.ltv*100)+"%",L.a],["cap","지역 한도",L.b],["dsr","DSR 40%",L.c]];
+  $("lim").innerHTML=lims.map(([k,n,v])=>`<div class="${L.bind===k?"bind":""}"><b>${v===Infinity?"없음":eok(v)}</b><span>${n}${L.bind===k?" 👈 적용":""}</span></div>`).join("");
+  $("limWhy").textContent = L.bind==="dsr" ? `소득 대비 상환 능력(DSR)에서 막혀요. 스트레스 금리 ${r.stress}%p를 더한 ${(st.rate+r.stress).toFixed(1)}%로 계산해요. 다른 대출을 줄이거나 소득을 합산하면 늘어나요.`
+    : L.bind==="ltv" ? `집값 대비 비율(LTV)에서 막혀요. 현금을 더 모으면 더 비싼 집도 가능해요.` : `수도권·규제지역 주담대 한도(최대 ${eok(L.b)})에서 막혀요.`;
+  const prices=[20000,30000,40000,50000,60000,80000,100000,120000,150000,200000];
+  $("tbl").innerHTML=prices.map(p=>{ const l=loanFor(p).loan, need=p*(1+EXTRA)-l, ok=need<=st.cash;
+    return `<tr class="${ok?"ok":""}"><td>${eok(p)} ${ok?"✅":""}</td><td>${eok(l)}</td><td>${eok(need)}</td><td>${man(pmt(l,st.rate,+st.term))}</td></tr>`; }).join("");
+}
+["income","cash","other","rate"].forEach(k=>{ $(k).value=st[k]; $(k).addEventListener("input",()=>{ st[k]=+$(k).value||0; render(); }); });
+["region","first","term","rtype"].forEach(k=>{
+  const seg=$(k); [...seg.children].forEach(b=>b.classList.toggle("on",b.dataset.v===st[k]));
+  seg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st[k]=b.dataset.v; [...seg.children].forEach(x=>x.classList.toggle("on",x===b)); render(); };
+});
+render();
+</script>
+</body>
+</html>
