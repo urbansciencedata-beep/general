@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>집 보러 갈 때 체크리스트</title>
+<style>
+  :root{--bg:#0c1a1f;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--acc:#2ec4a6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,#14504a 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+  h1 span{background:linear-gradient(90deg,#5fe3c0,#ffcf5a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+  .tabs{display:flex;gap:8px;overflow-x:auto;margin-top:18px;padding-bottom:4px}
+  .tab{flex:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:800;font-size:14px;white-space:nowrap}
+  .tab.on{background:#fff;color:#14404a;border-color:#fff}
+  .tab small{font-weight:700;opacity:.7;margin-left:4px}
+  .tab.add{border-style:dashed;color:var(--muted)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  input[type=text],textarea{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;outline:none}
+  #hName{font-size:20px;font-weight:900}
+  textarea{resize:vertical;min-height:60px}
+  .scorebar{display:flex;align-items:center;gap:14px;margin-top:12px}
+  .big{font-size:38px;font-weight:900;line-height:1}
+  .big small{font-size:14px;color:var(--muted)}
+  .prog{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff5f6d,#ffcf5a,#2ec4a6);background-size:300% 100%;transition:width .4s}
+  .done{font-size:12px;color:var(--muted)}
+  .cat h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between}
+  .cat h3 span{font-size:13px;color:var(--muted)}
+  .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .item:first-of-type{border-top:none}
+  .item .q{font-size:14px}
+  .item .q small{display:block;font-size:12px;color:var(--muted)}
+  .rate{display:flex;gap:4px;flex:none}
+  .rate button{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:18px;opacity:.45;transition:.12s}
+  .rate button.on{opacity:1;border-color:#fff;background:rgba(255,255,255,.15);transform:scale(1.06)}
+  .photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .photos .ph{width:84px;height:84px;border-radius:12px;background-size:cover;background-position:center;position:relative}
+  .photos .ph button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.6);font-size:12px}
+  .photos label{width:84px;height:84px;border-radius:12px;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);cursor:pointer}
+  .photos label b{font-size:24px}
+  .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+  .btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13px}
+  .btn.danger{color:#ff8a9a}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:700}
+  tr.best td{color:#5fe3c0;font-weight:800}
+  .note{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔍 집 보러 갈 때 <span>체크리스트</span></h1>
+  <p class="sub">현장에서 바로 체크하고, 여러 집을 점수로 비교해요</p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="panel">
+    <input type="text" id="hName" placeholder="집 이름 (예: 역삼동 빌라 302호)">
+    <div class="grid" style="margin-top:10px">
+      <input type="text" id="hAddr" placeholder="주소 / 위치">
+      <input type="text" id="hPrice" placeholder="가격 (예: 전세 2.5억, 월세 1000/70)">
+    </div>
+    <div class="scorebar"><div class="big" id="score">-<small>점</small></div><div style="flex:1"><div class="prog"><i id="bar"></i></div><div class="done" id="doneTxt"></div></div></div>
+  </div>
+
+  <div id="cats"></div>
+
+  <div class="panel">
+    <div class="cat"><h3>📸 사진 · 메모</h3></div>
+    <textarea id="hMemo" placeholder="집주인 성향, 중개사 말, 특이사항 등"></textarea>
+    <div class="photos" id="photos"></div>
+    <div class="row"><button class="btn danger" id="delBtn">🗑 이 집 삭제</button></div>
+  </div>
+
+  <div class="panel">
+    <div class="cat"><h3>🏆 집 비교</h3></div>
+    <div style="overflow-x:auto"><table id="cmp"></table></div>
+  </div>
+  <p class="note">기록과 사진은 이 휴대폰 브라우저에만 저장돼요. 사진은 용량 때문에 작게 줄여서 저장해요.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=[
+ ["🌞","채광·환기",[["채광","낮에 불 꺼도 밝은지, 향(남향 등)"],["환기","맞통풍 되는지, 창문 크기"],["앞 건물 거리","창 열면 옆 건물이 바로 보이진 않는지"]]],
+ ["🚿","물·배관",[["수압","싱크대·세면대 물 틀고 샤워기 동시에"],["온수","온수가 금방 나오는지"],["배수·냄새","변기 내려보기, 하수구 냄새"]]],
+ ["🦠","곰팡이·누수",[["곰팡이","창틀·베란다·붙박이장 뒤·욕실 천장"],["누수 흔적","천장·벽지 얼룩, 들뜬 벽지"],["결로","창문 주변 물자국, 새 벽지로 가린 흔적"]]],
+ ["🔇","소음",[["층간소음","윗집 발소리, 관리사무소에 민원 여부"],["외부 소음","도로·상가·학교·술집"],["벽 두께","옆집 소리, 벽 두드려보기"]]],
+ ["🔌","시설·옵션",[["보일러","연식·작동, 난방 잘 되는지"],["옵션 작동","에어컨·세탁기·냉장고·인덕션"],["콘센트·수납","콘센트 위치·개수, 수납공간"],["창문·방충망","잘 닫히는지, 찢어진 곳"]]],
+ ["🔐","보안·생활",[["보안","공동현관·도어락·CCTV"],["주차·엘리베이터","주차 공간, 엘리베이터 유무"],["교통","역·버스까지 실제 걸어보기"],["편의시설","편의점·마트·병원·세탁소"],["밤길","밤에 한 번 더 와보기, 가로등"]]],
+ ["📱","기타",[["휴대폰 신호","방 안에서 전화·데이터 잘 되는지"],["관리비","관리비 금액과 포함 항목"]]]
+];
+const ITEMS=[]; CATS.forEach((c,ci)=>c[2].forEach((it,ii)=>ITEMS.push(`${ci}-${ii}`)));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="house-check-v1";
+let db={houses:[],cur:null};
+try{ db=Object.assign(db,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(db)); return true; }catch(e){ toast("저장 공간이 부족해요. 사진을 몇 장 지워주세요."); return false; } }
+const cur=()=>db.houses.find(h=>h.id===db.cur);
+function newHouse(){ const h={id:Date.now(),name:`${db.houses.length+1}번째 집`,addr:"",price:"",memo:"",checks:{},photos:[]}; db.houses.push(h); db.cur=h.id; save(); renderAll(); }
+if(!db.houses.length) newHouse(); else if(!cur()) db.cur=db.houses[0].id;
+
+function scoreOf(h,catIdx=null){
+  let sum=0,n=0;
+  for(const k of ITEMS){ if(catIdx!==null && !k.startsWith(catIdx+"-")) continue; const v=h.checks[k]; if(v!==undefined&&v!==null){ sum+=v; n++; } }
+  return {pct: n? Math.round(sum/(n*2)*100) : null, n};
+}
+
+function renderTabs(){
+  $("tabs").innerHTML=db.houses.map(h=>{ const s=scoreOf(h).pct; return `<button class="tab ${h.id===db.cur?"on":""}" data-id="${h.id}">${esc(h.name||"이름 없음")}<small>${s===null?"":s+"점"}</small></button>`; }).join("")+`<button class="tab add" id="addTab">＋ 집 추가</button>`;
+}
+function renderHead(){
+  const h=cur(); $("hName").value=h.name; $("hAddr").value=h.addr; $("hPrice").value=h.price; $("hMemo").value=h.memo;
+  const s=scoreOf(h);
+  $("score").innerHTML=`${s.pct===null?"-":s.pct}<small>점</small>`;
+  $("bar").style.width=(s.pct||0)+"%"; $("bar").style.backgroundPosition=`${100-(s.pct||0)}% 0`;
+  $("doneTxt").textContent=`${ITEMS.length}개 중 ${s.n}개 체크`;
+}
+function renderCats(){
+  const h=cur();
+  $("cats").innerHTML=CATS.map(([e,name,items],ci)=>{
+    const s=scoreOf(h,ci).pct;
+    return `<div class="panel cat"><h3>${e} ${name}<span>${s===null?"":s+"점"}</span></h3>`+
+      items.map(([q,tip],ii)=>{ const k=`${ci}-${ii}`, v=h.checks[k];
+        return `<div class="item"><div class="q">${q}<small>${tip}</small></div><div class="rate" data-k="${k}">
+          <button data-v="2" class="${v===2?"on":""}" title="좋음">👍</button><button data-v="1" class="${v===1?"on":""}" title="보통">😐</button><button data-v="0" class="${v===0?"on":""}" title="별로">👎</button></div></div>`; }).join("")+`</div>`;
+  }).join("");
+}
+function renderPhotos(){
+  const h=cur();
+  $("photos").innerHTML=h.photos.map((p,i)=>`<div class="ph" style="background-image:url(${p})"><button data-i="${i}">✕</button></div>`).join("")+
+    (h.photos.length<6?`<label><b>📷</b>사진 추가<input type="file" accept="image/*" id="photoIn" hidden multiple></label>`:"");
+  const inp=$("photoIn"); if(inp) inp.onchange=addPhotos;
+}
+function renderCompare(){
+  const hs=db.houses; if(!hs.length) return;
+  const totals=hs.map(h=>scoreOf(h).pct??-1), best=Math.max(...totals);
+  $("cmp").innerHTML=`<thead><tr><th>집</th><th>총점</th>${CATS.map(c=>`<th title="${c[1]}">${c[0]}</th>`).join("")}</tr></thead><tbody>`+
+    hs.map((h,i)=>`<tr class="${totals[i]===best&&best>=0&&hs.length>1?"best":""}"><td>${totals[i]===best&&best>=0&&hs.length>1?"🏆 ":""}${esc(h.name)}<br><small style="color:var(--muted)">${esc(h.price)}</small></td><td>${totals[i]<0?"-":totals[i]}</td>${CATS.map((c,ci)=>{ const s=scoreOf(h,ci).pct; return `<td>${s===null?"-":s}</td>`; }).join("")}</tr>`).join("")+`</tbody>`;
+}
+function renderAll(){ renderTabs(); renderHead(); renderCats(); renderPhotos(); renderCompare(); }
+
+$("tabs").onclick=e=>{ const b=e.target.closest(".tab"); if(!b) return; if(b.id==="addTab") return newHouse(); db.cur=+b.dataset.id; save(); renderAll(); window.scrollTo({top:0,behavior:"smooth"}); };
+$("cats").onclick=e=>{ const b=e.target.closest(".rate button"); if(!b) return; const k=b.parentElement.dataset.k, v=+b.dataset.v, h=cur();
+  h.checks[k] = h.checks[k]===v ? null : v; save(); renderCats(); renderHead(); renderTabs(); renderCompare(); };
+[["hName","name"],["hAddr","addr"],["hPrice","price"],["hMemo","memo"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{ cur()[k]=$(id).value; save(); renderTabs(); renderCompare(); }));
+$("photos").addEventListener("click",e=>{ if(e.target.dataset.i!==undefined){ cur().photos.splice(+e.target.dataset.i,1); save(); renderPhotos(); } });
+$("delBtn").onclick=()=>{
+  if(!confirm(`"${cur().name}"을(를) 삭제할까요?`)) return;
+  db.houses=db.houses.filter(h=>h.id!==db.cur);
+  if(db.houses.length){ db.cur=db.houses[0].id; save(); renderAll(); } else newHouse();
+};
+async function addPhotos(e){
+  const h=cur(), files=[...e.target.files].slice(0,6-h.photos.length);
+  for(const f of files){
+    const url=await shrink(f); if(!url) continue;
+    h.photos.push(url);
+    if(!save()){ h.photos.pop(); break; }
+  }
+  renderPhotos();
+}
+function shrink(file){
+  return new Promise(res=>{
+    const img=new Image(), r=new FileReader();
+    r.onload=()=>{ img.onload=()=>{ const s=Math.min(1,640/Math.max(img.width,img.height)), c=document.createElement("canvas");
+      c.width=img.width*s; c.height=img.height*s; c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",.6)); }; img.onerror=()=>res(null); img.src=r.result; };
+    r.readAsDataURL(file);
+  });
+}
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2000); }
+renderAll();
+</script>
+</body>
+</html>
