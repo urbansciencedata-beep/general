@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 운세</title>
+<style>
+  :root{--bg:#0d0a24;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--gold:#ffd36e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% -10%,#3b1f6e 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5;overflow-x:hidden}
+  body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:#9b5cff;filter:blur(140px);opacity:.25;top:-220px;right:-160px;z-index:-1}
+  body::after{content:"";position:fixed;width:480px;height:480px;border-radius:50%;background:#ffb21e;filter:blur(140px);opacity:.15;bottom:-220px;left:-160px;z-index:-1}
+  .stars span{position:fixed;z-index:-1;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:620px;margin:0 auto;padding:28px 16px 60px;text-align:center}
+  h1{font-size:32px;font-weight:900;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,#ffd36e,#ff9bd2,#b49bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+  /* 입력 */
+  .form{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+  .form label{font-size:12px;color:var(--muted);display:grid;gap:5px}
+  .form input{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:#fff;outline:none;width:100%}
+  .form input:focus{border-color:rgba(255,255,255,.45)}
+  .go{grid-column:1/-1;margin-top:4px;border:none;border-radius:14px;padding:15px;font-size:17px;font-weight:900;
+    background:linear-gradient(135deg,#9b5cff,#ff5f9e);box-shadow:0 14px 30px -12px #ff5f9e}
+  .go:hover{filter:brightness(1.08)}
+
+  /* 카드 뒤집기 */
+  .stage{perspective:1200px;margin:26px auto 0;width:min(100%,360px);aspect-ratio:3/4;display:none}
+  .stage.show{display:block}
+  .flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
+  .flip.open{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  .back{background:linear-gradient(145deg,#2a1b5e,#5b2a8e);border:2px solid rgba(255,211,110,.5);cursor:pointer;
+    box-shadow:0 30px 60px -20px rgba(155,92,255,.7)}
+  .back::before{content:"";position:absolute;inset:14px;border:1px dashed rgba(255,211,110,.4);border-radius:18px}
+  .back .moon{font-size:84px;animation:float 3s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-10px)}}
+  .back b{font-size:18px;color:var(--gold)}
+  .back small{color:var(--muted)}
+  .front{transform:rotateY(180deg);background:linear-gradient(160deg,#ffe8a8,#ffb7d5 55%,#c7b0ff);color:#2a1840;padding:24px}
+  .front .zod{font-size:13px;font-weight:800;opacity:.7}
+  .front .stars-big{font-size:30px;letter-spacing:2px}
+  .front .grade{font-size:44px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+  .front .one{font-size:16px;font-weight:700;max-width:280px}
+  .front .tap{font-size:12px;opacity:.6;margin-top:6px}
+
+  /* 상세 */
+  .detail{display:none;margin-top:20px;text-align:left;gap:14px}
+  .detail.show{display:grid}
+  .bars{display:grid;gap:12px}
+  .bar-row{display:grid;grid-template-columns:86px 1fr 44px;align-items:center;gap:10px;font-size:14px}
+  .bar-row b{font-weight:800}
+  .track{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+  .fill{height:100%;width:0;border-radius:999px;background:var(--c);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .bar-row span{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+  .bar-desc{font-size:13px;color:var(--muted);margin:-6px 0 0 96px}
+  .lucky{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:480px){.lucky{grid-template-columns:repeat(2,1fr)}}
+  .lk{background:rgba(255,255,255,.06);border-radius:16px;padding:12px;text-align:center}
+  .lk .e{font-size:26px}
+  .lk .t{font-size:11px;color:var(--muted);margin-top:2px}
+  .lk .v{font-size:15px;font-weight:800}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid rgba(255,255,255,.4)}
+  .box h3{font-size:14px;margin-bottom:6px}
+  .box p{font-size:15px}
+  .box.warn{border-color:rgba(255,138,154,.35)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px}
+  .btn:hover{background:rgba(255,255,255,.16)}
+  .note{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#fff;color:#222;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s;z-index:60}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="wrap">
+  <h1>🔮 오늘의 <span>운세</span></h1>
+  <p class="sub" id="today"></p>
+
+  <form class="form panel" id="form">
+    <label>이름<input id="name" maxlength="10" placeholder="예: 김대리" required></label>
+    <label>생일<input type="date" id="birth" required></label>
+    <button class="go">✨ 오늘 운세 보기</button>
+  </form>
+
+  <div class="stage" id="stage">
+    <div class="flip" id="flip">
+      <div class="face back" id="back">
+        <div class="moon">🌙</div>
+        <b>카드를 눌러 뒤집으세요</b>
+        <small id="backName"></small>
+      </div>
+      <div class="face front">
+        <div class="zod" id="zod"></div>
+        <div class="stars-big" id="starsBig"></div>
+        <div class="grade" id="grade"></div>
+        <div class="one" id="one"></div>
+        <div class="tap">아래에서 자세히 보기 ↓</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail" id="detail">
+    <div class="panel bars" id="bars"></div>
+    <div class="lucky" id="lucky"></div>
+    <div class="panel box"><h3>💬 오늘의 한마디</h3><p id="quote"></p></div>
+    <div class="panel box warn"><h3>⚠️ 오늘 조심할 것</h3><p id="warn"></p></div>
+    <div class="actions">
+      <button class="btn" id="speakBtn">🔊 읽어주기</button>
+      <button class="btn" id="copyBtn">📋 동료에게 공유</button>
+      <button class="btn" id="otherBtn">👥 다른 사람 보기</button>
+    </div>
+    <p class="note">재미로 보는 운세예요. 같은 날엔 같은 결과가 나오고, 내일은 새 운세가 나와요.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const now=new Date();
+const DOW="일월화수목금토";
+const todayKey=`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
+$("today").textContent=`${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 ${DOW[now.getDay()]}요일 · 직장인 운세`;
+
+/* 같은 사람·같은 날 → 같은 결과 */
+function seeded(str){
+  let h=1779033703^str.length;
+  for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; }
+  return ()=>{ h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); h^=h>>>16; return (h>>>0)/4294967296; };
+}
+
+const ANIMALS=["원숭이","닭","개","돼지","쥐","소","호랑이","토끼","용","뱀","말","양"];
+const ANIMAL_E=["🐵","🐔","🐶","🐷","🐭","🐮","🐯","🐰","🐲","🐍","🐴","🐑"];
+function zodiacSign(m,d){
+  const z=[["염소자리",1,19],["물병자리",2,18],["물고기자리",3,20],["양자리",4,19],["황소자리",5,20],["쌍둥이자리",6,21],
+    ["게자리",7,22],["사자자리",8,22],["처녀자리",9,22],["천칭자리",10,23],["전갈자리",11,22],["사수자리",12,21],["염소자리",12,31]];
+  for(const [n,mm,dd] of z) if(m<mm||(m===mm&&d<=dd)) return n;
+  return "염소자리";
+}
+
+const GRADES=[
+  [92,"대길 🌟","오늘은 뭘 해도 되는 날! 미뤄둔 일을 꺼내세요."],
+  [80,"길 😊","흐름이 좋아요. 먼저 손 내밀면 일이 술술 풀려요."],
+  [65,"소길 🙂","무난하고 편안한 하루. 작은 성취가 쌓여요."],
+  [50,"평 😌","평범해서 좋은 날. 루틴대로 가면 손해 없어요."],
+  [0,"주의 🤔","살짝 꼬일 수 있는 날. 확인 한 번 더 하면 괜찮아요."]
+];
+const CAT=[
+  {k:"업무운",e:"💼",c:"#6c8cff",d:[
+    "회의에서 낸 아이디어가 채택될 기운이 있어요.","오전에 집중하면 오후가 편해요.","메일 답장은 빠를수록 좋아요.",
+    "생각보다 일이 빨리 끝나요. 칼퇴 가능성 상승!","보고서 숫자 한 번 더 확인하세요.","새로운 업무가 들어오지만 기회가 돼요.",
+    "협업 요청에 적극적으로 응하면 좋은 평가가 따라와요.","미뤄둔 To-do 하나만 끝내도 큰 성과예요."]},
+  {k:"금전운",e:"💰",c:"#19b98a",d:[
+    "점심값을 누가 대신 내줄지도?","충동구매 주의! 장바구니에 하루만 담아두세요.","작은 환급이나 포인트가 들어올 수 있어요.",
+    "커피 내기에서 이길 확률이 높아요 ☕","지출 정리하기 좋은 날이에요.","생각지 못한 간식 득템 운이 있어요."]},
+  {k:"관계운",e:"🤝",c:"#ff5f9e",d:[
+    "옆자리 동료와 수다가 잘 통해요.","상사에게 먼저 말 걸면 의외로 반응이 좋아요.","칭찬 한마디가 큰 힘이 되는 날이에요.",
+    "오랜만에 연락 온 사람이 반가운 소식을 줘요.","말은 짧고 부드럽게 하는 게 좋아요.","팀 점심에 끼면 좋은 정보가 들려요."]},
+  {k:"건강운",e:"🌿",c:"#ffb21e",d:[
+    "1시간마다 일어나서 기지개 켜기!","물을 평소보다 두 잔 더 드세요.","점심 후 10분 산책이 오후 컨디션을 살려요.",
+    "어깨와 목이 뭉치기 쉬워요. 스트레칭 필수.","오늘은 일찍 자는 게 최고의 투자예요.","카페인은 오후 3시 전까지만!"]}
+];
+const MENUS=["김치찌개","돈카츠","쌀국수","제육볶음","초밥","마라탕","비빔밥","파스타","국밥","샐러드","짬뽕","떡볶이","햄버거","칼국수","카레","냉면"];
+const COLORS=[["로열 블루","#2f5bb7"],["코랄","#ff7f6b"],["민트","#5fd3b3"],["버건디","#7b2d3b"],["머스타드","#e0b23c"],["라벤더","#b49bff"],["올리브","#7a7f3a"],["화이트","#f5f3ef"],["네이비","#2b3a55"],["핑크","#ff9bd2"]];
+const ITEMS=["볼펜","텀블러","포스트잇","이어폰","손수건","립밤","보조배터리","사원증 줄","노트","머리끈","향수","손목시계"];
+const TIMES=["오전 9시","오전 10시","오전 11시","오후 1시","오후 2시","오후 3시","오후 4시","오후 5시"];
+const QUOTES=[
+  "완벽보다 완료! 일단 보내고 고치면 돼요.","오늘의 나는 어제보다 한 걸음 더 왔어요.","퇴근은 반드시 온다. 그것이 진리.",
+  "모르는 건 물어보는 게 제일 빠른 길이에요.","잘하고 있어요. 생각보다 훨씬.","커피 한 잔의 여유가 하루를 바꿔요.",
+  "어려운 일부터 먼저 하면 오후가 가벼워요.","오늘 할 수 있는 일은 오늘, 내일 할 일은 내일.","작은 친절이 큰 기회로 돌아와요.",
+  "숨 한 번 크게 쉬고, 다시 시작!","당신의 노력, 누군가는 보고 있어요.","월급날은 다가오고 있습니다 💳"];
+const WARNS=[
+  "'전체 답장' 버튼 누르기 전에 한 번 더 확인!","회의 시간 착각 주의. 캘린더 다시 보기.","파일 저장 안 하고 창 닫기 금지 💾",
+  "점심 과식하면 오후 졸음 폭탄이 와요.","단톡방 메시지는 방 이름 확인 후 전송!","노트북 충전기 챙기셨나요?",
+  "급하게 결정하지 말고 하루 생각해 보기.","커피 쏟기 주의 ☕ 키보드 근처는 조심.","약속 시간 10분 일찍 출발하기."];
+
+function pick(r,a){ return a[Math.floor(r()*a.length)]; }
+function makeFortune(name,birth){
+  const r=seeded(`${name}|${birth}|${todayKey}`);
+  const [y,m,d]=birth.split("-").map(Number);
+  const cats=CAT.map(c=>({...c, score:Math.round(35+r()*65), desc:pick(r,c.d)}));
+  const total=Math.round(cats.reduce((s,c)=>s+c.score,0)/cats.length*0.6 + r()*40);
+  const g=GRADES.find(x=>total>=x[0]);
+  return {
+    name, animal:ANIMALS[y%12], animalE:ANIMAL_E[y%12], sign:zodiacSign(m,d),
+    total, grade:g[1], one:g[2], cats,
+    menu:pick(r,MENUS), color:pick(r,COLORS), num:1+Math.floor(r()*45), item:pick(r,ITEMS), time:pick(r,TIMES),
+    quote:pick(r,QUOTES), warn:pick(r,WARNS)
+  };
+}
+
+let F=null;
+try{ const s=JSON.parse(localStorage.getItem("fortune-me")||"null"); if(s){ $("name").value=s.name; $("birth").value=s.birth; } }catch(e){}
+
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("name").value.trim(), birth=$("birth").value;
+  if(!name||!birth) return;
+  try{ localStorage.setItem("fortune-me",JSON.stringify({name,birth})); }catch(e){}
+  F=makeFortune(name,birth);
+  $("form").style.display="none";
+  $("stage").classList.add("show"); $("flip").classList.remove("open"); $("detail").classList.remove("show");
+  $("backName").textContent=`${name} 님의 ${now.getMonth()+1}월 ${now.getDate()}일`;
+  const stars=Math.max(1,Math.min(5,Math.round(F.total/20)));
+  $("zod").textContent=`${F.animalE} ${F.animal}띠 · ${F.sign} · ${name} 님`;
+  $("starsBig").textContent="★".repeat(stars)+"☆".repeat(5-stars);
+  $("grade").textContent=F.grade;
+  $("one").textContent=F.one;
+};
+
+$("back").onclick=()=>{
+  if(!F) return;
+  $("flip").classList.add("open");
+  setTimeout(()=>{
+    $("bars").innerHTML=`<div class="bar-row"><b>🔮 종합운</b><div class="track"><div class="fill" style="--c:linear-gradient(90deg,#ffd36e,#ff5f9e,#9b5cff)" data-w="${F.total}"></div></div><span>${F.total}점</span></div>`+
+      F.cats.map(c=>`<div class="bar-row"><b>${c.e} ${c.k}</b><div class="track"><div class="fill" style="--c:${c.c}" data-w="${c.score}"></div></div><span>${c.score}점</span></div><p class="bar-desc">${c.desc}</p>`).join("");
+    $("lucky").innerHTML=`
+      <div class="lk"><div class="e">🍽️</div><div class="t">행운의 메뉴</div><div class="v">${F.menu}</div></div>
+      <div class="lk"><div class="e">🎨</div><div class="t">행운의 색</div><div class="v"><span class="sw" style="background:${F.color[1]}"></span>${F.color[0]}</div></div>
+      <div class="lk"><div class="e">🔢</div><div class="t">행운의 숫자</div><div class="v">${F.num}</div></div>
+      <div class="lk"><div class="e">⏰</div><div class="t">행운의 시간</div><div class="v">${F.time}</div></div>`;
+    $("quote").textContent=F.quote;
+    $("warn").textContent=F.warn+` 그리고 행운의 아이템은 「${F.item}」이에요.`;
+    $("detail").classList.add("show");
+    requestAnimationFrame(()=>document.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+    $("detail").scrollIntoView({behavior:"smooth",block:"start"});
+  },700);
+};
+
+function asText(){
+  return `🔮 ${F.name} 님의 ${now.getMonth()+1}월 ${now.getDate()}일 운세\n종합 ${F.total}점 · ${F.grade}\n`+
+    F.cats.map(c=>`${c.e} ${c.k} ${c.score}점 - ${c.desc}`).join("\n")+
+    `\n🍽️ 행운의 메뉴: ${F.menu} · 🎨 색: ${F.color[0]} · 🔢 숫자: ${F.num}\n💬 ${F.quote}`;
+}
+$("copyBtn").onclick=async()=>{
+  try{ await navigator.clipboard.writeText(asText()); }
+  catch(e){ const t=document.createElement("textarea"); t.value=asText(); document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast("복사했어요 · 단톡방에 붙여넣기!");
+};
+$("speakBtn").onclick=()=>{
+  const s=window.speechSynthesis; if(!s) return toast("음성 읽기를 지원하지 않는 브라우저예요");
+  if(s.speaking){ s.cancel(); return; }
+  const txt=`${F.name} 님의 오늘 운세입니다. 종합 ${F.total}점, ${F.grade.replace(/[^\p{L}\s]/gu,"")}. ${F.one} `+
+    F.cats.map(c=>`${c.k} ${c.score}점. ${c.desc}`).join(" ")+` 행운의 메뉴는 ${F.menu}, 행운의 색은 ${F.color[0]}입니다. 오늘의 한마디. ${F.quote}`;
+  const u=new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,"")); u.lang="ko-KR";
+  const ko=s.getVoices().find(v=>/^ko/i.test(v.lang)); if(ko) u.voice=ko;
+  s.speak(u);
+};
+$("otherBtn").onclick=()=>{
+  speechSynthesis && speechSynthesis.cancel();
+  $("stage").classList.remove("show"); $("detail").classList.remove("show"); $("form").style.display="";
+  $("name").value=""; $("birth").value=""; $("name").focus(); window.scrollTo({top:0,behavior:"smooth"});
+};
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+
+for(let i=0;i<50;i++){ const s=document.createElement("span"); s.style.left=Math.random()*100+"vw"; s.style.top=Math.random()*100+"vh"; s.style.animationDelay=Math.random()*3+"s"; $("stars").appendChild(s); }
+</script>
+</body>
+</html>
