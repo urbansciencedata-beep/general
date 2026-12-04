@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 집 마련 D-day</title>
+<style>
+  :root{--bg:#0c1a1f;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--acc:#2ec4a6;--acc2:#ffcf5a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,#14504a 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+  body::before{content:"";position:fixed;width:520px;height:520px;border-radius:50%;background:#2ec4a6;filter:blur(140px);opacity:.18;top:-220px;right:-160px;z-index:-1}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+  h1 span{background:linear-gradient(90deg,#5fe3c0,#ffcf5a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+  .inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .inp input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:10px 0}
+  .inp span{color:var(--muted);font-size:13px;white-space:nowrap}
+  .hint{font-size:11px;color:var(--muted)}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .hero{text-align:center;border-radius:26px;padding:26px 18px;margin-top:16px;background:linear-gradient(150deg,#1a8f7a,#2ec4a6);box-shadow:0 24px 50px -18px #2ec4a6;position:relative;overflow:hidden}
+  .hero::after{content:"🏠";position:absolute;right:-10px;bottom:-30px;font-size:150px;opacity:.15}
+  .hero .t{font-size:14px;opacity:.9}
+  .hero .d{font-size:clamp(40px,10vw,64px);font-weight:900;letter-spacing:-.03em;line-height:1.1}
+  .hero .s{font-size:16px;font-weight:700;margin-top:4px}
+  .hero.bad{background:linear-gradient(150deg,#8c3a4a,#e0475b);box-shadow:0 24px 50px -18px #e0475b}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{background:rgba(255,255,255,.06);border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:17px;font-weight:900}
+  .stat span{font-size:11px;color:var(--muted)}
+  canvas{width:100%;height:260px;display:block}
+  .legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+  .tips{display:grid;gap:8px}
+  .tip{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;font-size:14px}
+  .tip b{color:var(--acc2)}
+  h3{font-size:15px;margin-bottom:10px}
+  .note{font-size:12px;color:var(--muted);margin-top:16px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏡 내 집 마련 <span>D-day</span></h1>
+  <p class="sub">지금 속도로 모으면, 언제 내 집을 살 수 있을까?</p>
+
+  <div class="panel grid">
+    <label>지금 모은 돈<div class="inp"><input type="number" id="cash" value="5000" min="0"><span>만원</span></div><span class="hint" id="cashH"></span></label>
+    <label>매달 저축<div class="inp"><input type="number" id="save" value="150" min="0"><span>만원</span></div><span class="hint" id="saveH"></span></label>
+    <label>사고 싶은 집 (지금 가격)<div class="inp"><input type="number" id="price" value="60000" min="0"><span>만원</span></div><span class="hint" id="priceH"></span></label>
+    <label>대출로 낼 비율 <b id="ltvV" style="color:#fff"></b><input type="range" id="ltv" min="0" max="70" step="5" value="40"><span class="hint">규제지역 일반 40%, 비규제·생애최초 최대 70%</span></label>
+    <label>집값 상승률 (연) <b id="upV" style="color:#fff"></b><input type="range" id="up" min="-3" max="10" step="0.5" value="2"></label>
+    <label>저축 수익률 (연) <b id="intV" style="color:#fff"></b><input type="range" id="int" min="0" max="8" step="0.5" value="3"></label>
+    <label>매년 저축액 증가 <b id="raiseV" style="color:#fff"></b><input type="range" id="raise" min="0" max="10" step="1" value="3"><span class="hint">연봉 오르면 저축도 늘어나니까</span></label>
+    <label>부대비용 (취득세·복비·이사) <b id="extraV" style="color:#fff"></b><input type="range" id="extra" min="0" max="6" step="0.5" value="2"></label>
+  </div>
+
+  <div class="hero" id="hero"></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="panel">
+    <h3>📈 모은 돈 vs 필요한 돈</h3>
+    <canvas id="chart"></canvas>
+    <div class="legend"><span><i style="background:#2ec4a6"></i>내가 모은 돈</span><span><i style="background:#ffcf5a"></i>필요한 돈 (집값 오르는 중)</span></div>
+  </div>
+
+  <div class="panel">
+    <h3>💡 이렇게 하면 더 빨라져요</h3>
+    <div class="tips" id="tips"></div>
+  </div>
+  <p class="note">단순 계산이에요. 실제 대출 한도는 소득(DSR)·지역 규제에 따라 달라지니 「내 월급으로 얼마짜리 집?」에서 같이 확인해 보세요.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const IDS=["cash","save","price","ltv","up","int","raise","extra"];
+const KEY="myhome-v1";
+try{ const s=JSON.parse(localStorage.getItem(KEY)||"{}"); IDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }catch(e){}
+function man(v){ v=Math.round(v); if(v<=0) return "0원"; const e=Math.floor(v/10000), r=v%10000; return (e?e+"억"+(r?" ":""):"")+(r?r.toLocaleString()+"만":"")+"원"; }
+function eok(v){ return v>=10000 ? (v/10000).toFixed(v%10000?1:0)+"억" : Math.round(v).toLocaleString()+"만"; }
+
+function simulate(p){
+  // 월 단위 시뮬레이션 (최대 50년)
+  const mUp=Math.pow(1+p.up/100,1/12)-1, mInt=Math.pow(1+p.int/100,1/12)-1;
+  let have=p.cash, price=p.price, save=p.save, pts=[];
+  for(let m=0;m<=600;m++){
+    const need=price*(1-p.ltv/100) + price*p.extra/100;
+    if(m%3===0) pts.push({m,have,need});
+    if(have>=need) return {month:m,have,need,price,pts};
+    have = have*(1+mInt) + save;
+    price *= 1+mUp;
+    if(m>0 && m%12===0) save *= 1+p.raise/100;
+  }
+  return {month:null,pts,price,have};
+}
+function params(o={}){ const p={}; IDS.forEach(k=>p[k]=+$(k).value||0); return Object.assign(p,o); }
+
+function render(){
+  const p=params();
+  try{ localStorage.setItem(KEY,JSON.stringify(p)); }catch(e){}
+  $("ltvV").textContent=p.ltv+"%"; $("upV").textContent=p.up+"%"; $("intV").textContent=p.int+"%"; $("raiseV").textContent=p.raise+"%"; $("extraV").textContent=p.extra+"%";
+  $("cashH").textContent=man(p.cash); $("saveH").textContent=man(p.save)+" · 1년이면 "+man(p.save*12); $("priceH").textContent=man(p.price);
+  const r=simulate(p), hero=$("hero");
+  if(r.month===null){
+    hero.className="hero bad";
+    hero.innerHTML=`<div class="t">지금 조건이면</div><div class="d">50년 넘게 😱</div><div class="s">집값 오르는 속도를 저축이 못 따라가요</div>`;
+    $("stats").innerHTML="";
+  }else{
+    const d=new Date(); d.setMonth(d.getMonth()+r.month);
+    const y=Math.floor(r.month/12), mo=r.month%12;
+    hero.className="hero";
+    hero.innerHTML= r.month===0 ? `<div class="t">축하해요!</div><div class="d">지금 바로 🎉</div><div class="s">이미 필요한 돈을 모았어요</div>`
+      : `<div class="t">내 집 마련 예상 시점</div><div class="d">${d.getFullYear()}년 ${d.getMonth()+1}월</div><div class="s">D-${Math.round((d-new Date())/864e5).toLocaleString()} · ${y?y+"년 ":""}${mo?mo+"개월":""} 후</div>`;
+    const loan=r.price*p.ltv/100;
+    $("stats").innerHTML=`
+      <div class="stat"><b>${eok(r.price)}</b><span>그때 집값</span></div>
+      <div class="stat"><b>${eok(r.need)}</b><span>필요한 내 돈</span></div>
+      <div class="stat"><b>${eok(loan)}</b><span>대출 (${p.ltv}%)</span></div>`;
+  }
+  drawChart(r);
+  tips(p,r);
+}
+
+function tips(p,r){
+  const base=r.month, out=[];
+  const fmt=m=> m===null?"50년+":`${Math.floor(m/12)}년 ${m%12}개월`;
+  const diff=(o,label)=>{ const x=simulate(params(o)).month; if(base===null||x===null){ if(x!==null) out.push(`${label} → <b>${fmt(x)}</b> 만에 가능해져요`); return; } if(x<base) out.push(`${label} → <b>${base-x}개월</b> 빨라져요 (${fmt(x)})`); };
+  diff({save:p.save+50},"매달 50만원 더 저축하면");
+  diff({save:p.save+100},"매달 100만원 더 저축하면");
+  diff({price:p.price*0.8},"20% 저렴한 집으로 목표를 바꾸면");
+  if(p.ltv<70) diff({ltv:Math.min(70,p.ltv+20)},`대출 비율을 ${Math.min(70,p.ltv+20)}%로 올리면 (생애최초 등)`);
+  diff({int:p.int+2},"저축 수익률이 2%p 높아지면");
+  $("tips").innerHTML= out.length ? out.map(t=>`<div class="tip">${t}</div>`).join("") : `<div class="tip">이미 충분히 빠른 계획이에요 👍</div>`;
+}
+
+function drawChart(r){
+  const c=$("chart"), dpr=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight;
+  c.width=W*dpr; c.height=H*dpr; const x=c.getContext("2d"); x.scale(dpr,dpr); x.clearRect(0,0,W,H);
+  const pts=r.pts; if(!pts.length) return;
+  const maxM=Math.max(12,pts[pts.length-1].m), maxV=Math.max(...pts.map(p=>Math.max(p.have,p.need)))*1.08;
+  const L=44,R=10,T=10,B=24, X=m=>L+(W-L-R)*m/maxM, Y=v=>T+(H-T-B)*(1-v/maxV);
+  x.strokeStyle="rgba(255,255,255,.08)"; x.fillStyle="rgba(255,255,255,.5)"; x.font="11px sans-serif"; x.lineWidth=1;
+  for(let i=0;i<=4;i++){ const v=maxV*i/4, y=Y(v); x.beginPath(); x.moveTo(L,y); x.lineTo(W-R,y); x.stroke(); x.textAlign="right"; x.fillText(v>=10000?(v/10000).toFixed(1)+"억":Math.round(v/1000)+"천",L-6,y+4); }
+  const yrs=Math.ceil(maxM/12), step=Math.max(1,Math.ceil(yrs/6)); x.textAlign="center";
+  for(let y=0;y<=yrs;y+=step) x.fillText((new Date().getFullYear()+y)+"",X(y*12),H-6);
+  const line=(key,col)=>{ x.beginPath(); pts.forEach((p,i)=>{ i?x.lineTo(X(p.m),Y(p[key])):x.moveTo(X(p.m),Y(p[key])); }); x.strokeStyle=col; x.lineWidth=3; x.lineJoin="round"; x.stroke(); };
+  // 채우기
+  x.beginPath(); pts.forEach((p,i)=>{ i?x.lineTo(X(p.m),Y(p.have)):x.moveTo(X(p.m),Y(p.have)); }); x.lineTo(X(pts[pts.length-1].m),Y(0)); x.lineTo(X(0),Y(0)); x.closePath();
+  const g=x.createLinearGradient(0,T,0,H-B); g.addColorStop(0,"rgba(46,196,166,.35)"); g.addColorStop(1,"rgba(46,196,166,0)"); x.fillStyle=g; x.fill();
+  line("need","#ffcf5a"); line("have","#2ec4a6");
+  if(r.month!==null&&r.month>0){ const px=X(r.month), py=Y(r.need); x.beginPath(); x.arc(px,py,7,0,Math.PI*2); x.fillStyle="#fff"; x.fill(); x.font="bold 13px sans-serif"; x.fillStyle="#fff"; x.textAlign=px>W-70?"right":"center"; x.fillText("🏠 여기!",px,py-14); }
+}
+IDS.forEach(k=>$(k).addEventListener("input",render));
+window.addEventListener("resize",()=>render());
+render();
+</script>
+</body>
+</html>
