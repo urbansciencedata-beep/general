@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전세 vs 월세 뭐가 이득?</title>
+<style>
+  :root{--bg:#0c1a1f;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--j:#4d8cff;--w:#ff7a45}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,#2a3a5e 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+  h1 .j{color:#8ab4ff} h1 .w{color:#ffa77a}
+  .sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  @media(max-width:600px){.two{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+  .two .panel{margin-top:0;border-top:4px solid var(--k)}
+  h3{font-size:16px;margin-bottom:12px}
+  label{display:grid;gap:5px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .inp{display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .inp input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:10px 0}
+  .inp span{color:var(--muted);font-size:13px}
+  .hint{font-size:11px;color:var(--muted)}
+  .cost{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
+  .cost .m{font-size:26px;font-weight:900}
+  .cost .m small{font-size:13px;color:var(--muted);font-weight:600}
+  .cost .d{font-size:12px;color:var(--muted)}
+  .verdict{text-align:center;border-radius:26px;padding:24px 18px;margin-top:16px;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 24px 50px -18px var(--c1)}
+  .verdict .e{font-size:52px;line-height:1}
+  .verdict .t{font-size:14px;opacity:.92}
+  .verdict .v{font-size:clamp(28px,7vw,40px);font-weight:900;letter-spacing:-.02em}
+  .verdict .s{font-size:14px;margin-top:4px;opacity:.95}
+  .bars{display:grid;gap:10px}
+  .bar{display:grid;grid-template-columns:60px 1fr 110px;gap:10px;align-items:center;font-size:14px}
+  .bar .tr{height:22px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar .tr i{display:block;height:100%;border-radius:8px;transition:width .5s}
+  .bar b{text-align:right;font-variant-numeric:tabular-nums}
+  .rows{display:grid;gap:6px;font-size:14px}
+  .rows div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 12px}
+  .rows b{color:#ffcf5a}
+  .note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏢 <span class="j">전세</span> vs <span class="w">월세</span></h1>
+  <p class="sub">매달 실제로 나가는 돈으로 비교해요 (이자 + 내 돈이 묶이는 기회비용)</p>
+
+  <div class="two">
+    <div class="panel" style="--k:var(--j)">
+      <h3>🔵 전세</h3>
+      <label>전세 보증금<div class="inp"><input type="number" id="jDep" value="30000"><span>만원</span></div></label>
+      <label>그중 전세대출<div class="inp"><input type="number" id="jLoan" value="20000"><span>만원</span></div></label>
+      <label>전세대출 금리<div class="inp"><input type="number" id="jRate" value="3.8" step="0.1"><span>%</span></div></label>
+      <div class="cost"><div class="m" id="jCost"></div><div class="d" id="jDet"></div></div>
+    </div>
+    <div class="panel" style="--k:var(--w)">
+      <h3>🟠 월세</h3>
+      <label>월세 보증금<div class="inp"><input type="number" id="wDep" value="3000"><span>만원</span></div></label>
+      <label>월세<div class="inp"><input type="number" id="wRent" value="90"><span>만원</span></div></label>
+      <label>관리비 차이 (월세가 더 비싸면 +)<div class="inp"><input type="number" id="wFee" value="0"><span>만원</span></div></label>
+      <div class="cost"><div class="m" id="wCost"></div><div class="d" id="wDet"></div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <label style="margin:0">내 돈을 예금에 넣으면 받을 금리 (기회비용)<div class="inp"><input type="number" id="dRate" value="3.0" step="0.1"><span>%</span></div><span class="hint">보증금으로 묶이는 내 돈이 원래 벌 수 있었던 이자예요</span></label>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+
+  <div class="panel">
+    <h3>💸 2년 계약 동안 총비용</h3>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="panel">
+    <h3>🔍 더 알아보기</h3>
+    <div class="rows" id="more"></div>
+  </div>
+  <p class="note">
+    · 계산식: 전세 = 대출이자 + (내 돈 × 예금금리), 월세 = 월세 + (월세 보증금 × 예금금리) + 관리비 차이.<br>
+    · 전세는 보증금을 돌려받지 못할 위험이 있어요. 보증보험 가입 가능 여부는 「전세 사기 예방 체크」에서 확인하세요.<br>
+    · 계약 기간 중 전세를 월세로 바꿀 때 적용하는 전환율은 법으로 상한이 정해져 있어요(주택임대차보호법 시행령).
+  </p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const IDS=["jDep","jLoan","jRate","wDep","wRent","wFee","dRate"], KEY="rent-v1";
+try{ const s=JSON.parse(localStorage.getItem(KEY)||"{}"); IDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }catch(e){}
+const v=k=>+$(k).value||0;
+function man(x){ const neg=x<0; x=Math.round(Math.abs(x)); const e=Math.floor(x/10000), r=x%10000; const s=(e?e+"억"+(r?" ":""):"")+(r||!e?r.toLocaleString()+"만":"")+"원"; return (neg?"-":"")+s; }
+const wonM=x=>man(x).replace(/^0만원$/,"0원");
+
+function render(){
+  const o={}; IDS.forEach(k=>o[k]=$(k).value);
+  try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){}
+  const loan=Math.min(v("jLoan"),v("jDep")), own=v("jDep")-loan;
+  const jInt=loan*v("jRate")/100/12, jOpp=own*v("dRate")/100/12, J=jInt+jOpp;
+  const wOpp=v("wDep")*v("dRate")/100/12, W=v("wRent")+wOpp+v("wFee");
+  $("jCost").innerHTML=`${man(J)}<small> /월</small>`;
+  $("jDet").textContent=`대출이자 ${man(jInt)} + 내 돈 ${man(own)}의 기회비용 ${man(jOpp)}`;
+  $("wCost").innerHTML=`${man(W)}<small> /월</small>`;
+  $("wDet").textContent=`월세 ${man(v("wRent"))} + 보증금 기회비용 ${man(wOpp)}${v("wFee")?` + 관리비 ${man(v("wFee"))}`:""}`;
+  const diff=Math.abs(J-W), jWin=J<W, same=diff<1;
+  const vd=$("verdict");
+  vd.style.setProperty("--c1", same?"#5b5b7a":jWin?"#2f5bb7":"#e0662b");
+  vd.style.setProperty("--c2", same?"#8a8aa8":jWin?"#4d8cff":"#ff9f1c");
+  vd.innerHTML = same ? `<div class="e">🤝</div><div class="t">비용이 거의 같아요</div><div class="v">취향대로!</div>`
+    : `<div class="e">${jWin?"🔵":"🟠"}</div><div class="t">매달 실제 비용으로 보면</div><div class="v">${jWin?"전세":"월세"}가 월 ${man(diff)} 이득</div><div class="s">2년이면 ${man(diff*24)} 차이 · 1년이면 ${man(diff*12)}</div>`;
+  const max=Math.max(J,W)*24||1;
+  $("bars").innerHTML=[["전세",J,"var(--j)"],["월세",W,"var(--w)"]].map(([n,x,c])=>`<div class="bar"><span>${n}</span><div class="tr"><i style="width:${x*24/max*100}%;background:${c}"></i></div><b>${man(x*24)}</b></div>`).join("");
+  // 손익분기
+  const bRent=J-wOpp-v("wFee");
+  const gap=v("jDep")-v("wDep");
+  const conv= gap>0 ? (v("wRent")*12/gap*100) : null;
+  const bRate= loan>0 ? ((W-jOpp)*12/loan*100) : null;
+  $("more").innerHTML=`
+    <div><span>월세가 이 금액보다 싸면 월세가 이득</span><b>${man(Math.max(0,bRent))}</b></div>
+    ${bRate!==null?`<div><span>전세대출 금리가 이보다 높으면 월세가 이득</span><b>${bRate>0?bRate.toFixed(2)+"%":"—"}</b></div>`:""}
+    ${conv!==null?`<div><span>이 두 매물의 전월세 전환율</span><b>${conv.toFixed(2)}%</b></div>`:""}
+    <div><span>전세로 묶이는 내 돈</span><b>${man(own)}</b></div>`;
+}
+IDS.forEach(k=>$(k).addEventListener("input",render));
+render();
+</script>
+</body>
+</html>
