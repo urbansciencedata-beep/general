@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청약 가점 계산기</title>
+<style>
+  :root{--bg:#0c1a1f;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--muted:rgba(255,255,255,.62);--acc:#2ec4a6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% -10%,#1d3a6e 0%,var(--bg) 60%) fixed;min-height:100vh;line-height:1.5}
+  .wrap{max-width:680px;margin:0 auto;padding:28px 16px 60px}
+  h1{font-size:30px;font-weight:900;letter-spacing:-.02em;text-align:center}
+  h1 span{background:linear-gradient(90deg,#8ab4ff,#5fe3c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;text-align:center;margin-top:4px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+  h3{font-size:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  h3 em{font-style:normal;font-size:14px;color:#5fe3c0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+  input[type=date]{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;font:inherit;color-scheme:dark}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:80px;padding:9px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .seg button.on{background:#fff;color:#14304a;border-color:#fff}
+  .cnt{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+  .cnt:first-of-type{border-top:none}
+  .cnt small{display:block;color:var(--muted);font-size:12px}
+  .step{display:flex;align-items:center;gap:8px}
+  .step button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:16px;cursor:pointer}
+  .step b{min-width:20px;text-align:center;font-size:16px}
+  .why{font-size:12px;color:var(--muted);margin-top:10px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}
+  .score{position:sticky;top:10px;z-index:5;margin-top:16px;border-radius:26px;padding:20px;background:linear-gradient(150deg,#2f5bb7,#2ec4a6);box-shadow:0 24px 50px -18px #2f5bb7;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+  .ring{width:110px;height:110px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .n b{font-size:34px;font-weight:900;line-height:1}
+  .ring .n span{font-size:12px;opacity:.85}
+  .bars{display:grid;gap:8px}
+  .bar .lr{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+  .bar .tr{height:8px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:3px}
+  .bar .tr i{display:block;height:100%;background:#fff;border-radius:999px;transition:width .5s}
+  .future{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media(max-width:560px){.future{grid-template-columns:1fr 1fr}}
+  .fu{background:rgba(255,255,255,.06);border-radius:14px;padding:10px;text-align:center}
+  .fu b{display:block;font-size:22px;font-weight:900}
+  .fu span{font-size:12px;color:var(--muted)}
+  .tips{font-size:14px;display:grid;gap:6px}
+  .tips div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 12px}
+  .note{font-size:12px;color:var(--muted);margin-top:16px;text-align:center}
+  .note a{color:#8ab4ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎫 청약 가점 <span>계산기</span></h1>
+  <p class="sub">민영주택 일반공급 가점제 · 84점 만점</p>
+
+  <div class="score">
+    <div class="ring"><svg width="110" height="110"><circle cx="55" cy="55" r="48" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="arc" cx="55" cy="55" r="48" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6" style="transition:stroke-dashoffset .6s"/></svg>
+      <div class="n"><b id="total">0</b><span>/ 84점</span></div></div>
+    <div class="bars">
+      <div class="bar"><div class="lr"><span>🏠 무주택기간</span><span id="s1">0 / 32</span></div><div class="tr"><i id="b1"></i></div></div>
+      <div class="bar"><div class="lr"><span>👨‍👩‍👧 부양가족</span><span id="s2">0 / 35</span></div><div class="tr"><i id="b2"></i></div></div>
+      <div class="bar"><div class="lr"><span>💳 통장 가입기간</span><span id="s3">0 / 17</span></div><div class="tr"><i id="b3"></i></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>🏠 무주택기간 <em id="e1"></em></h3>
+    <div class="grid">
+      <label>내 생년월일<input type="date" id="birth"></label>
+      <label>혼인신고일 (미혼이면 비워두기)<input type="date" id="marry"></label>
+    </div>
+    <div style="margin-top:12px"><label>집을 가진 적이 있나요?</label>
+      <div class="seg" id="ownSeg" style="margin-top:6px"><button data-v="never" class="on">없어요</button><button data-v="sold">팔았어요</button><button data-v="now">지금 있어요</button></div></div>
+    <label id="soldWrap" style="margin-top:12px;display:none">마지막 주택 처분일 (등기 이전일)<input type="date" id="sold"></label>
+    <div class="why" id="w1"></div>
+  </div>
+
+  <div class="panel">
+    <h3>👨‍👩‍👧 부양가족 <em id="e2"></em></h3>
+    <div class="cnt"><div>배우자<small>주민등록이 달라도 인정</small></div><div class="step" data-k="spouse"><button>−</button><b>0</b><button>＋</button></div></div>
+    <div class="cnt"><div>부모님 · 배우자 부모님<small>내가 세대주 + 3년 이상 같은 등본</small></div><div class="step" data-k="parents"><button>−</button><b>0</b><button>＋</button></div></div>
+    <div class="cnt"><div>미혼 자녀<small>만 30세 이상이면 1년 이상 같은 등본</small></div><div class="step" data-k="kids"><button>−</button><b>0</b><button>＋</button></div></div>
+  </div>
+
+  <div class="panel">
+    <h3>💳 청약통장 가입기간 <em id="e3"></em></h3>
+    <div class="grid">
+      <label>내 통장 가입일<input type="date" id="acct"></label>
+      <label>배우자 통장 가입일 (있으면)<input type="date" id="sacct"></label>
+    </div>
+    <div class="why" id="w3"></div>
+  </div>
+
+  <div class="panel">
+    <h3>⏩ 이대로 기다리면?</h3>
+    <div class="future" id="future"></div>
+  </div>
+
+  <div class="panel">
+    <h3>💡 점수 올리는 팁</h3>
+    <div class="tips" id="tips"></div>
+  </div>
+
+  <p class="note">주택공급에 관한 규칙 별표1 기준(배우자 통장 합산은 2024.3.25 시행)으로 계산한 예상 점수예요. 부양가족·무주택 인정 여부를 잘못 넣으면 당첨 후 부적격이 될 수 있으니, 신청 전 <a href="https://www.applyhome.co.kr" target="_blank" rel="noopener">청약홈</a>에서 꼭 다시 확인하세요.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="cheongyak-v1";
+let st={birth:"1993-05-01",marry:"",own:"never",sold:"",spouse:0,parents:0,kids:0,acct:"2018-03-01",sacct:""};
+try{ st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} };
+const D=s=>s?new Date(s+"T00:00"):null;
+function addYears(d,n){ const x=new Date(d); x.setFullYear(x.getFullYear()+n); return x; }
+function months(from,to){ if(!from||from>to) return 0; let m=(to.getFullYear()-from.getFullYear())*12+(to.getMonth()-from.getMonth()); if(to.getDate()<from.getDate()) m--; return Math.max(0,m); }
+const yrs=m=>`${Math.floor(m/12)}년 ${m%12}개월`;
+
+function homelessScore(at){
+  if(st.own==="now") return {s:0,why:"현재 주택이 있으면 무주택기간 점수는 0점이에요."};
+  const birth=D(st.birth); if(!birth) return {s:0,why:"생년월일을 넣어주세요."};
+  const age30=addYears(birth,30), marry=D(st.marry), sold=st.own==="sold"?D(st.sold):null;
+  let start=age30, reason="만 30세가 된 날";
+  if(marry && marry<age30){ start=marry; reason="30세 전 혼인신고일"; }
+  if(sold && sold>start){ start=sold; reason="마지막 주택 처분일"; }
+  if(at<start) return {s:0,why:`만 30세 미만 미혼이면 무주택이어도 0점이에요. ${start.getFullYear()}년 ${start.getMonth()+1}월부터 점수가 쌓여요.`,start};
+  const m=months(start,at), y=Math.floor(m/12);
+  return {s:Math.min(32,2+y*2),m,why:`${reason}(${start.toLocaleDateString("ko-KR")})부터 계산 → ${yrs(m)}`,start};
+}
+function familyScore(){ const n=st.spouse+st.parents+st.kids; return {s:Math.min(35,5+n*5),n}; }
+function acctScore(at){
+  const a=D(st.acct); if(!a) return {s:0,why:"통장 가입일을 넣어주세요."};
+  const m=months(a,at);
+  const base = m<6?1 : m<12?2 : Math.min(17,3+Math.floor(m/12)-1);
+  let sp=0, spWhy="";
+  const sa=D(st.sacct);
+  if(sa && (st.spouse>0||st.marry)){ const sm=months(sa,at); sp= sm<12?1 : sm<24?2 : 3; spWhy=` + 배우자 통장 ${yrs(sm)} → +${sp}점`; }
+  const s=Math.min(17,base+sp);
+  return {s,base,sp,m,why:`내 통장 ${yrs(m)} → ${base}점${spWhy}${base+sp>17?" (최대 17점)":""}`};
+}
+function calc(at){ const h=homelessScore(at), f=familyScore(), a=acctScore(at); return {h,f,a,total:h.s+f.s+a.s}; }
+
+function render(){
+  save();
+  const now=new Date(), r=calc(now);
+  $("total").textContent=r.total;
+  $("arc").style.strokeDashoffset=301.6*(1-r.total/84);
+  [[r.h.s,32],[r.f.s,35],[r.a.s,17]].forEach(([s,max],i)=>{ $("s"+(i+1)).textContent=`${s} / ${max}`; $("b"+(i+1)).style.width=(s/max*100)+"%"; $("e"+(i+1)).textContent=s+"점"; });
+  $("w1").textContent=r.h.why; $("w3").textContent=r.a.why;
+  // 미래
+  $("future").innerHTML=[1,3,5,10].map(y=>{ const t=calc(addYears(now,y)); return `<div class="fu"><b>${t.total}점</b><span>${y}년 뒤 (+${t.total-r.total})</span></div>`; }).join("");
+  // 팁
+  const tips=[];
+  if(r.h.s<32 && st.own!=="now") tips.push("무주택기간은 매년 2점씩 자동으로 올라가요. 집을 사기 전까지 계속 쌓여요.");
+  if(r.a.s<17) tips.push("통장은 해지하지 말고 유지만 하면 매년 1점씩 올라가요.");
+  if((st.spouse>0||st.marry) && !st.sacct) tips.push("배우자도 청약통장을 만들면 2년 뒤 최대 3점을 더 받을 수 있어요.");
+  if(st.parents===0) tips.push("부모님과 3년 이상 같은 등본에 있고 내가 세대주면 부모님 1명당 5점이 올라가요.");
+  if(st.own==="now") tips.push("유주택자는 가점제보다 추첨제 물량을 노리는 전략이 현실적이에요.");
+  tips.push("동점이면 통장 가입기간이 긴 사람이 당첨돼요.");
+  $("tips").innerHTML=tips.map(t=>`<div>${t}</div>`).join("");
+}
+
+/* 입력 연결 */
+["birth","marry","sold","acct","sacct"].forEach(k=>{ $(k).value=st[k]; $(k).addEventListener("input",()=>{ st[k]=$(k).value; render(); }); });
+const own=$("ownSeg");
+function syncOwn(){ [...own.children].forEach(b=>b.classList.toggle("on",b.dataset.v===st.own)); $("soldWrap").style.display=st.own==="sold"?"grid":"none"; }
+own.onclick=e=>{ const b=e.target.closest("button"); if(b){ st.own=b.dataset.v; syncOwn(); render(); } };
+document.querySelectorAll(".step").forEach(s=>{
+  const k=s.dataset.k, [minus,val,plus]=s.children, max={spouse:1,parents:4,kids:6}[k];
+  const sync=()=>val.textContent=st[k];
+  minus.onclick=()=>{ st[k]=Math.max(0,st[k]-1); sync(); render(); };
+  plus.onclick=()=>{ st[k]=Math.min(max,st[k]+1); sync(); render(); };
+  sync();
+});
+syncOwn(); render();
+</script>
+</body>
+</html>
